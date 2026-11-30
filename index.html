@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     SLOW RUNNING STORY  |  Digital Storytelling Challenge prototype
+     Author: Kevin Fitzgerald Senewe
+     HOW THIS FILE IS ORGANIZED (top to bottom):
+       1. <head>    : page title, fonts, and all the styling (CSS)
+       2. <body>    : the story itself, section by section (HTML)
+       3. <script>  : the interactive parts (JavaScript):
+                      hook buttons, scroll-driven chart, time reveal, flowchart
+     TIP: to change any sentence, just find it in the <body> and edit the words.
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">                                              <!-- lets the page show any character correctly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- makes the page fit phone screens -->
+  <title>Out of Breath? You're Doing It Wrong</title>                  <!-- text shown on the browser tab -->
+
+  <!-- Google Fonts: Barlow Condensed for bold, sporty headlines; Inter for body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- 1. COLORS AND BASIC SETTINGS ----------
+       Change a color here and it changes everywhere on the page. */
+    :root {
+      --bg: #f5f7fa;        /* page background (cool light gray) */
+      --ink: #0b1f3a;       /* main text color (deep navy) */
+      --navy: #0b1f3a;      /* navy for dark sections */
+      --blue: #0072ce;      /* bright blue for labels and links */
+      --muted: #5b6676;     /* gray text for captions and notes */
+      --card: #ffffff;      /* background of text cards */
+      --hot: #ff5a1f;       /* "too hard" color and main accent: orange */
+      --easy: #12a37a;      /* "zone 2 / easy" color: green */
+      --gold: #ffb81c;      /* highlight color for the race */
+      --line: #dde3ea;      /* thin borders and grid lines */
+      --max: 680px;         /* maximum width of the reading column */
+    }
+    * { box-sizing: border-box; }                         /* sizes include padding, which keeps layouts predictable */
+    html { scroll-behavior: smooth; }                     /* smooth scrolling when a button jumps to a section */
+    body {
+      margin: 0;                                          /* remove the browser's default outer gap */
+      background: var(--bg);                              /* page background color */
+      color: var(--ink);                                  /* text color */
+      font: 18px/1.65 "Inter", system-ui, sans-serif;     /* body font size / line height / font */
+    }
+    img, video { max-width: 100%; display: block; }       /* images never overflow the screen */
+    a { color: var(--easy); }                             /* link color */
+
+    /* ---------- 2. READING COLUMN AND HEADINGS ---------- */
+    .col { max-width: var(--max); margin: 0 auto; padding: 0 20px; }  /* centered column with side padding */
+    h1, h2, h3 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; line-height: 1.05; font-weight: 800; }
+    h1, h2 { text-transform: uppercase; letter-spacing: .01em; }                  /* bold, sporty all-caps headlines */
+    h2::after { content: ""; display: block; width: 56px; height: 5px; background: var(--hot); margin-top: 14px; } /* orange bar under titles */
+    .hook h2::after { margin: 14px auto 0; }                                       /* centered bar for the centered hook */
+    h2 { font-size: clamp(30px, 5vw, 44px); margin: 0 0 16px; }      /* section titles scale with screen size */
+    .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 13px; font-weight: 700; color: var(--blue); }
+    section { padding: 80px 0; scroll-margin-top: 60px; } /* space around sections; leaves room for the top bar when jumping */
+    .caption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    figure { margin: 32px 0; }
+
+    /* ---------- 3. TITLE SCREEN (full-screen video) ---------- */
+    .hero { position: relative; min-height: 100vh; display: grid; place-items: center; color: #fff; text-align: center; overflow: hidden; }
+    .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } /* video fills the screen */
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,31,58,.45), rgba(11,31,58,.85)); }    /* dark layer so text is readable */
+    .hero-text { position: relative; z-index: 1; padding: 20px; max-width: 820px; }               /* keeps text above the video */
+    .hero h1 { font-size: clamp(36px, 7vw, 72px); margin: 0 0 16px; }
+    .hero .dek { font-size: clamp(18px, 2.4vw, 22px); opacity: .9; }
+    .byline { font-size: 14px; opacity: .8; margin-top: 24px; }
+    .scroll-hint { margin-top: 40px; font-size: 14px; letter-spacing: .1em; animation: bob 1.6s infinite; }
+    @keyframes bob { 50% { transform: translateY(8px); } }                                         /* gentle bouncing arrow */
+
+    /* slim top bar, like a race organization's site header */
+    .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
+              padding: 10px 20px; background: rgba(11,31,58,.92); color: #fff; font: 800 18px "Barlow Condensed", sans-serif; letter-spacing: .04em; }
+    .topbar b { color: var(--hot); }
+    .topbar a { color: #fff; background: var(--hot); padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 15px; }
+    @media (max-width: 600px) { .topbar { font-size: 14px; padding: 8px 12px; gap: 8px; } .topbar span, .topbar a { white-space: nowrap; } .topbar a { font-size: 11px; padding: 5px 8px; } } /* smaller bar on phones */
+
+    /* ---------- 4. HOOK (Yes / No question) ---------- */
+    .hook { text-align: center; }
+    .hook h2 { font-size: clamp(34px, 6vw, 56px); }
+    .btn {                                                /* shared style for every button on the page */
+      font: 700 17px "Inter", sans-serif; padding: 14px 28px; margin: 6px;
+      border: 2px solid var(--ink); border-radius: 6px; background: var(--card); text-transform: uppercase; letter-spacing: .04em;
+      color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block;
+      transition: transform .15s, background .15s;
+    }
+    .btn:hover { transform: translateY(-2px); background: var(--hot); border-color: var(--hot); color: #fff; }
+    .btn.primary { background: var(--hot); border-color: var(--hot); color: #fff; }
+    .hidden { display: none !important; }                  /* any element with class "hidden" is invisible */
+    .reply { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: clamp(24px, 4vw, 34px); margin-top: 28px; animation: fade .6s; }
+    @keyframes fade { from { opacity: 0; transform: translateY(10px); } }
+
+    /* ---------- 5. SCROLL-DRIVEN CHART ("scrollytelling") ----------
+       The chart stays pinned (sticky) while the text cards scroll over it. */
+    .scrolly { position: relative; }
+    .sticky-chart { position: sticky; top: 8vh; height: 84vh; display: grid; place-items: center; padding: 0 12px; }
+    .sticky-chart svg { width: 100%; max-width: 860px; max-height: 84vh; }
+    .steps { position: relative; z-index: 2; margin-top: -84vh; }                /* pulls the cards up over the chart */
+    .step { max-width: 420px; margin: 0 auto 75vh; padding: 20px 24px; background: rgba(255,255,255,.95);
+            border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .step:first-child { margin-top: 70vh; }
+    .step { border-left: 6px solid var(--line); transition: box-shadow .3s; }       /* colored left edge links each card to the chart */
+    .step[data-color="hot"]  { border-left-color: var(--hot); }                    /* red card = the red line */
+    .step[data-color="easy"] { border-left-color: var(--easy); }                   /* teal card = the teal line / band */
+    .step[data-color="gold"] { border-left-color: var(--gold); }                   /* gold card = the gold dot on the chart */
+    .step.active { box-shadow: 0 10px 30px rgba(0,0,0,.14); }                      /* the card currently driving the chart */
+    .chip { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: 0; }
+    .step[data-color="hot"] .chip { background: var(--hot); }
+    .step[data-color="easy"] .chip { background: var(--easy); }
+    .step[data-color="gold"] .chip { background: var(--gold); }                                       /* first card starts below the chart */
+    .step:last-child { margin-bottom: 40vh; }
+    @media (min-width: 1000px) { .step { margin-left: 6vw; } }                    /* on wide screens, cards sit on the left */
+    @media (max-width: 700px) {                                                   /* phones: chart pinned to the top, cards pass below it */
+      .sticky-chart { top: 0; height: 58vh; }
+      .sticky-chart svg { max-height: 58vh; }
+      .steps { margin-top: -58vh; }
+      .step { font-size: 16px; }
+    }
+
+    /* chart pieces */
+    .axis text, .label { font: 13px "Inter", sans-serif; fill: var(--muted); }
+    .val { font: 700 13px "Inter", sans-serif; }                                   /* bpm number above each km point */
+    .grid line { stroke: var(--line); }
+    .series { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; transition: opacity .6s; }
+    .draw { stroke-dasharray: 1000; stroke-dashoffset: 1000; transition: stroke-dashoffset 1.6s ease, opacity .6s; } /* line "draws itself" */
+    .draw.on { stroke-dashoffset: 0; }
+    .fadeable { transition: opacity .6s; opacity: 0; }                            /* parts that fade in by state */
+    .fadeable.on { opacity: 1; }
+    .dot { transition: r .4s, opacity .6s; }
+    .pulse { animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { opacity: .3; } }
+
+    /* ---------- 6. BIG NUMBERS AND PHOTOS ---------- */
+    .bignums { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 36px 0; text-align: center; }
+    .bignum { font: 800 clamp(44px, 9vw, 84px)/1 "Barlow Condensed", "Arial Narrow", sans-serif; }
+    .bignum small { display: block; font: 600 14px "Inter", sans-serif; color: var(--muted); margin-top: 8px; }
+    .arrow { font-size: 40px; color: var(--muted); }
+    .hot { color: var(--hot); }  .easy { color: var(--easy); }  .gold { color: var(--gold); }
+    .photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }      /* two photos side by side */
+    .photo-pair img, .wide img, .wide video { border-radius: 10px; width: 100%; height: 100%; object-fit: cover; }
+    .shot { max-width: 340px; margin: 32px auto; }                                 /* app screenshots stay phone-sized */
+    .shot img { border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+    .wide { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+
+    /* ---------- 7. TIME REVEAL ---------- */
+    .reveal-box { text-align: center; margin: 40px 0; padding: 36px 20px; background: var(--ink); color: #fff; border-radius: 16px; }
+    .reveal-box .bignum { color: var(--gold); }
+
+    /* ---------- 8. FLOWCHART ---------- */
+    .flow { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 28px; min-height: 280px;
+            transition: background .6s, color .6s, border-color .6s; }              /* smooth color change when the watch chapter starts */
+    .flow h3 { font-size: 30px; margin: 0 0 14px; text-transform: uppercase; }
+    .flow ul { padding-left: 20px; }
+    .flow .note { background: var(--bg); border-left: 4px solid var(--easy); padding: 10px 14px; font-size: 15px; margin: 16px 0; }
+    .flow .choices { margin-top: 20px; }
+    .chapter { font: 700 12px "Inter", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--easy); margin-bottom: 6px; }
+    .trail { font-size: 13px; color: var(--muted); margin-bottom: 14px; }        /* breadcrumb of answers in this chapter */
+
+    /* navigation row: Back, checkpoint, and Start over sit in the bottom-right corner */
+    .flow-nav { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 28px; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .nav-btn { font: 600 13px "Inter", sans-serif; padding: 8px 14px; border-radius: 999px; background: transparent; cursor: pointer;
+               border: 1.5px solid var(--muted); color: var(--muted); }
+    .nav-btn.checkpoint { border-color: var(--easy); color: var(--easy); }   /* teal = go back to the start of this chapter */
+    .nav-btn.reset { border-color: var(--hot); color: var(--hot); }          /* red = start the whole flowchart over */
+    .nav-btn:hover { background: currentColor; }
+    .nav-btn:hover span { color: #fff; }
+
+    /* "level up" banner shown when the reader enters the watch chapter */
+    .level-up { background: var(--gold); color: #111; font-weight: 700; border-radius: 10px; padding: 10px 14px; margin-bottom: 18px;
+                animation: fade .6s; }
+
+    /* WATCH MODE: the flowchart turns dark and the cards appear on a smartwatch */
+    .flow.mode-watch { background: #111; color: #f5f5f7; border-color: #111; }
+    .flow.mode-watch .chapter { color: #30d158; }
+    .flow.mode-watch .trail { color: #8e8e93; }
+    .flow.mode-watch .flow-nav { border-top-color: #333; }
+    .watch { position: relative; width: 230px; height: 280px; background: #2b2b2e; border-radius: 58px; padding: 13px;
+             box-shadow: inset 0 0 0 3px #3a3a3e, 0 20px 40px rgba(0,0,0,.5); }          /* the watch case */
+    .watch::before, .watch::after { content: ""; position: absolute; left: 42px; right: 42px; height: 56px; background: #1c1c1e; z-index: -1; } /* straps */
+    .watch::before { top: -50px; border-radius: 16px 16px 0 0; }
+    .watch::after { bottom: -50px; border-radius: 0 0 16px 16px; }
+    .crown { position: absolute; right: -8px; top: 66px; width: 10px; height: 40px; background: #4a4a4e; border-radius: 4px; } /* side dial */
+    .screen { background: #000; border-radius: 45px; height: 100%; padding: 22px 18px 18px; display: flex; flex-direction: column;
+              color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; overflow: hidden; }
+    /* pieces of the watch screen */
+    .w-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; }
+    .w-app { color: #30d158; letter-spacing: .05em; font-size: 11px; font-weight: 700; }
+    .w-hr { font-size: 50px; font-weight: 700; line-height: 1; margin-top: 10px; }
+    .w-hr span { color: #ff375f; font-size: 26px; margin-left: 4px; }
+    .w-zones { display: flex; gap: 3px; margin-top: 10px; }
+    .w-zones i { flex: 1; height: 8px; border-radius: 4px; opacity: .3; }
+    .w-zones i:nth-child(1) { background: #64d2ff; } .w-zones i:nth-child(2) { background: #30d158; }
+    .w-zones i:nth-child(3) { background: #ffd60a; } .w-zones i:nth-child(4) { background: #ff9f0a; }
+    .w-zones i:nth-child(5) { background: #ff453a; }
+    .w-zones i.on { opacity: 1; transform: scaleY(1.6); }                                   /* the active zone stands out */
+    .w-zone-label { font-size: 13px; font-weight: 700; color: #30d158; margin-top: 6px; }
+    .w-big { font-size: 23px; font-weight: 700; line-height: 1.15; margin: 8px 0 4px; }
+    .w-small { font-size: 12px; color: #aaa; }
+    .w-check { width: 42px; height: 42px; border-radius: 50%; border: 4px solid #30d158; color: #30d158; display: grid; place-items: center; font-weight: 800; }
+    .w-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid #222; }
+    .w-row .z2 { color: #30d158; } .w-row .z3 { color: #ffd60a; } .w-row .z4 { color: #ff9f0a; }
+    .w-btns { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+    .w-btn { font: 700 13px "Inter", sans-serif; background: #30d158; color: #000; border: 0; border-radius: 999px; padding: 9px; cursor: pointer; }
+    .w-btn:nth-child(2) { background: #2c2c2e; color: #fff; }                              /* second choice looks secondary */
+    .flow.mode-watch .device-notes h3 { color: #fff; }
+    .flow.mode-watch .device-notes .note { background: #1c1c1e; color: #e8e8ed; border-left-color: #30d158; }
+    .flow.mode-watch .device-notes a { color: #64d2ff; }
+
+
+    /* DEVICES: shared layout (device on the left, explanation on the right) */
+    .device-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 36px; align-items: center; padding: 20px 0; }
+    @media (max-width: 760px) { .device-wrap { grid-template-columns: 1fr; justify-items: center; } }
+    .flow.enter .device { animation: deviceIn .8s cubic-bezier(.2,.8,.2,1); }        /* device zooms in when it changes */
+    @keyframes deviceIn { from { transform: scale(.4) rotate(-8deg); opacity: 0; } }
+
+    /* PHONE frame (used by the home screen and the running app) */
+    .phone { position: relative; width: 250px; height: 500px; background: #111; border-radius: 44px; padding: 10px;
+             box-shadow: inset 0 0 0 2px #333, 0 24px 48px rgba(0,0,0,.3); }
+    .notch { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 76px; height: 20px; background: #000; border-radius: 12px; z-index: 3; }
+    .phone-screen { height: 100%; border-radius: 35px; overflow: hidden; display: flex; flex-direction: column;
+                    font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+    .status { display: flex; justify-content: space-between; padding: 14px 24px 6px; font-size: 11px; font-weight: 700; }
+
+    /* HOME SCREEN: wallpaper, question widget, app icons, dock */
+    .home-screen { background: linear-gradient(160deg, #0b2a5b 0%, #3a5fcd 45%, #ff7a3d 100%); color: #fff; }
+    .widget { margin: 18px 14px 10px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,.2);
+              backdrop-filter: blur(8px); font: 800 20px/1.15 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+    .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px 18px; }
+    .app { background: none; border: 0; cursor: pointer; color: #fff; font: 600 11px/1.3 "Inter", sans-serif;
+           display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+    .app-icon { width: 66px; height: 66px; border-radius: 16px; display: grid; place-items: center; font-size: 32px;
+                background: rgba(255,255,255,.25); box-shadow: 0 6px 14px rgba(0,0,0,.25); transition: transform .15s; }
+    .app:hover .app-icon { transform: scale(1.08); }
+    .dock { margin-top: auto; margin: auto 10px 10px; padding: 10px; border-radius: 24px; background: rgba(255,255,255,.2);
+            display: flex; justify-content: space-around; }
+    .app.deco { pointer-events: none; }                                    /* decorative icons can't be tapped */
+    .app.deco .app-icon { width: 44px; height: 44px; font-size: 22px; border-radius: 12px; }
+
+    /* RUNNING APP (Strava-style): orange bar, map, stats, big orange buttons */
+    .app-screen { background: #fff; color: #111; }
+    .app-bar { background: #fc4c02; color: #fff; padding: 42px 16px 12px; text-align: center; font-weight: 800; font-size: 15px; }
+    .map { height: 140px; background: #eef1f4 repeating-linear-gradient(45deg, #e3e7ec 0 2px, transparent 2px 18px); }
+    .map svg { width: 100%; height: 100%; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 14px 4px; border-bottom: 1px solid #eee; }
+    .stat b { display: block; font-size: 18px; }
+    .stat span { font-size: 9px; color: #777; text-transform: uppercase; letter-spacing: .04em; }
+    .app-q { padding: 30px 18px 10px; font-weight: 800; font-size: 18px; text-align: center; }
+    .music { margin: 16px; padding: 14px; border-radius: 14px; background: #f4f4f6; font-size: 12px; line-height: 1.5; }
+    .music span { color: #fc4c02; font-weight: 700; }
+    .chat { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .bubble { padding: 8px 12px; border-radius: 16px; font-size: 12px; max-width: 80%; }
+    .bubble.them { background: #ececf0; align-self: flex-start; }
+    .bubble.me { background: #fc4c02; color: #fff; align-self: flex-end; }
+    .a-btns { margin-top: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .a-btn { background: #fc4c02; color: #fff; border: 0; border-radius: 999px; padding: 12px; font: 800 13px "Inter", sans-serif; cursor: pointer; }
+    .a-btn:nth-child(2) { background: #fff; color: #fc4c02; box-shadow: inset 0 0 0 2px #fc4c02; }
+    .flow.mode-phone .note, .flow.mode-home .note { border-left-color: #fc4c02; }
+
+    /* ---------- 9. ENDING AND FOOTER ---------- */
+    .ending { padding: 0; background: var(--navy); color: #fff; }
+    .ending-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }          /* photo left, words right */
+    .ending-photo { position: relative; margin: 0; }
+    .ending-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 70%; }
+    .ending-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 55%, var(--navy)); } /* photo fades into the text side */
+    .ending-photo figcaption { position: absolute; left: 16px; bottom: 16px; z-index: 1; font-size: 13px; background: rgba(11,31,58,.7); padding: 6px 10px; border-radius: 6px; }
+    .ending-text { padding: 80px 6vw; display: flex; flex-direction: column; justify-content: center; }
+    .ending-text h2 { font-size: clamp(40px, 5vw, 64px); }
+    .ending .lead { font-size: 21px; margin: 0 0 6px; }
+    .ending .big { font: 800 clamp(40px, 5vw, 56px)/1 "Barlow Condensed", sans-serif; color: var(--gold); text-transform: uppercase; margin: 6px 0 18px; }
+    .ending .btn { background: transparent; color: #fff; border-color: #fff; }
+    .ending .btn.primary { background: var(--hot); border-color: var(--hot); }
+    .ending .kicker { color: var(--gold); }
+    @media (max-width: 800px) {                                                     /* phones: photo on top, words overlap its bottom edge */
+      .ending-split { grid-template-columns: 1fr; }
+      .ending-photo { height: 75vh; }
+      .ending-photo::after { background: linear-gradient(180deg, transparent 45%, var(--navy)); }
+      .ending-text { margin-top: -140px; position: relative; z-index: 1; padding: 0 22px 60px; }
+      .ending-photo figcaption { top: 70px; bottom: auto; }                        /* caption moves to the top so it doesn't cover the headline */
+    }
+    .cta { margin: 28px 0; }
+    .safety { font-size: 14px; color: #aab4c3; }
+    footer { border-top: 1px solid var(--line); padding: 40px 0 60px; font-size: 13px; color: var(--muted); }
+    footer p { margin: 6px 0; }
+  </style>
+</head>
+
+<body>
+
+<!-- ================= TITLE SCREEN ================= -->
+<nav class="topbar"><span>SLOW DOWN <b>TO SPEED UP</b></span><a href="#your-turn">START YOUR FIRST RUN</a></nav>
+
+<header class="hero">
+  <!-- muted, looping background video; "poster" is the still image shown while it loads -->
+  <video autoplay muted loop playsinline poster="images/start-crowd-poster.jpg">
+    <source src="videos/start-crowd.mp4" type="video/mp4">
+  </video>
+  <div class="hero-text">
+    <h1>Out of breath 5 minutes into a run? You're doing it wrong.</h1>
+    <p class="dek">How I went from quitting every run to racing faster than ever, by slowing down.</p>
+    <p class="byline">By Kevin Fitzgerald Senewe · A concept story for New York Road Runners</p>
+    <p class="scroll-hint">SCROLL ↓</p>
+  </div>
+</header>
+
+<!-- ================= HOOK ================= -->
+<section class="hook">
+  <div class="col">
+    <h2>Do you want to start running?</h2>
+    <!-- each button calls answerHook() in the script below with "yes" or "no" -->
+    <button class="btn" onclick="answerHook('yes')">Yes</button>
+    <button class="btn" onclick="answerHook('no')">No</button>
+    <!-- replies start hidden; the script shows the matching one -->
+    <p id="reply-yes" class="reply hidden">Good. Then let me save you the two years I wasted doing it wrong.</p>
+    <p id="reply-no" class="reply hidden">Me neither. I hated running. Turns out, I was just doing it wrong.</p>
+    <p id="reply-both" class="reply hidden">I learned the hard way, so you don't have to.<br><span class="caption">Keep scrolling ↓</span></p>
+  </div>
+</section>
+
+<!-- ================= PART 1: EVERY RUN WAS A RACE ================= -->
+<section>
+  <div class="col">
+    <p class="kicker">Part 1</p>
+    <h2>Every run was a race</h2>
+    <p>In 2022, one kilometer was my limit.</p>
+    <div class="shot">
+      <img src="images/run-2022-01-15.png" alt="Apple Fitness summary: 1.05 km in 11 minutes 18 seconds">
+      <p class="caption">January 15, 2022: 1.05 km in 11 minutes and 18 seconds. That was it.</p>
+    </div>
+    <p>So I did what most beginners do. I ran, I quit. I ran again, I quit again. In my head, there was one rule: <strong>if it wasn't fast, it didn't count as running.</strong></p>
+    <p>By 2024, I was running more, around the same loop in my housing complex in Depok, Indonesia. And every run looked like this.</p>
+    <figure class="shot">
+      <img src="images/depok-route.jpg" alt="Map of a running loop in a housing complex in Depok">
+      <p class="caption">My usual loop in Depok.</p>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= SCROLLY CHART (Parts 1 to 3) =================
+     Each .step card has a data-state. When a card reaches the middle of the screen,
+     the script redraws the chart to match that state. -->
+<div class="scrolly">
+  <div class="sticky-chart">
+    <svg id="chart" viewBox="0 0 600 400" role="img" aria-label="Heart rate and pace chart"></svg>
+  </div>
+  <div class="steps">
+    <div class="step" data-state="hard" data-color="hot"><span class="chip"></span><strong>May 10, 2024.</strong> Five kilometers. My heart rate started at 172 bpm and kept climbing, kilometer after kilometer, up to 185.</div>
+    <div class="step" data-state="hardMax" data-color="hot"><span class="chip"></span>Average: <strong class="hot">181 bpm</strong>, close to my maximum of 194. Every single run felt like a race, and I couldn't understand why running felt so miserable.</div>
+    <div class="step" data-state="band" data-color="easy"><span class="chip"></span>This green band is <strong class="easy">zone 2</strong>, where easy runs are supposed to happen. For me, that's roughly 140 to 158 bpm. I never came close.</div>
+    <div class="step" data-state="easy" data-color="easy"><span class="chip"></span>Then Instagram Reels and YouTube videos kept telling me the same thing: <em>slow down.</em> On <strong>May 29, 2024</strong>, I tried my first zone 2 run. My heart rate stayed between 141 and 147 the whole way.</div>
+    <div class="step" data-state="timeline" data-color="gold"><span class="chip"></span>But slowing down had a cost, and it hurt my ego. Here's my pace over the next six months; higher on this chart means slower. The <strong class="gold">gold dot</strong> is that first zone 2 run: <strong>11′17″/km</strong>.</div>
+    <div class="step" data-state="oct" data-color="gold"><span class="chip"></span><strong>October 20:</strong> my first-ever 15 km, all in zone 2, at <strong>10′50″/km</strong>. Still slow.</div>
+    <div class="step" data-state="nov" data-color="gold"><span class="chip"></span><strong>November 24</strong>, six days before my first race: 12 km at <strong>9′56″/km</strong>, with my heart rate still easy at 145 bpm. My slow pace was getting faster on its own.</div>
+    <div class="step" data-state="race" data-color="gold"><span class="chip"></span>Then came race day.</div>
+  </div>
+</div>
+
+<!-- ================= PART 2: THE HUMBLING RUN ================= -->
+<section>
+  <div class="col">
+    <p class="kicker">Part 2</p>
+    <h2>The humbling run</h2>
+    <p>That first zone 2 run on May 29 was the slowest run of my life. Eight days earlier, I had run 5 km at 7′16″/km.</p>
+    <div class="bignums">
+      <div class="bignum hot">7′16″<small>/km · May 21 · 176 bpm</small></div>
+      <div class="arrow">→</div>
+      <div class="bignum easy">11′17″<small>/km · May 29 · 144 bpm</small></div>
+    </div>
+    <p>Four minutes slower, every kilometer. It was humbling. Honestly, I refused to believe it was running. So I rebelled. I kept sneaking in fast runs, because zone 2 felt ridiculously slow.</p>
+    <p>I wasn't disciplined, either. In September 2024, I ran three times. In October, nine. But slowly, the easy runs added up.</p>
+  </div>
+</section>
+
+<!-- ================= PART 3: SINGAPORE (CLIMAX) ================= -->
+<section>
+  <div class="col">
+    <p class="kicker">Part 3</p>
+    <h2>Singapore</h2>
+    <p>A friend who runs told me to sign up for a race. I had never been to Singapore, so I thought: why not do my first race there?</p>
+  </div>
+  <div class="wide photo-pair">
+    <img src="images/sg-bib-mirror.jpg" alt="Mirror photo wearing a race bib">
+    <img src="images/sg-start-arch.jpg" alt="Runners gathered under the start arch">
+  </div>
+  <div class="col">
+    <p class="caption">Left: pinning on a race bib for the first time. Right: the start line, Singapore Marathon 2024.</p>
+    <p>Race morning felt fine. Then I reached the start village and saw thousands of runners. Suddenly, it felt like a real competition, not my usual loop around the housing complex.</p>
+  </div>
+  <div class="wide photo-pair">
+    <video autoplay muted loop playsinline poster="images/race-path-poster.jpg"><source src="videos/race-path.mp4" type="video/mp4"></video>
+    <video autoplay muted loop playsinline poster="images/race-road-poster.jpg"><source src="videos/race-road.mp4" type="video/mp4"></video>
+  </div>
+  <div class="col">
+    <p>What surprised me most was how kind everyone was. Strangers cheered for me. The runner next to me gave me a fist bump for matching his pace, as if to say: <em>let's run this together.</em> In training, I suffered alone. Here, we were all in it together.</p>
+    <p>I crossed the finish line and looked at my watch.</p>
+
+    <!-- TIME REVEAL: the result stays hidden until the reader taps the button -->
+    <div class="reveal-box">
+      <button class="btn" id="reveal-btn" onclick="revealTime()">Tap to see my time</button>
+      <div id="reveal" class="hidden">
+        <div class="bignums">
+          <div class="bignum">32:37<small style="color:#ccc">5 km</small></div>
+          <div class="bignum">6′31″<small style="color:#ccc">per km</small></div>
+        </div>
+        <p>Faster than any "race" I had ever run in training. Slower runs had made me faster.</p>
+      </div>
+    </div>
+
+    <div class="bignums">
+      <div class="bignum hot">7′16″<small>/km · May 2024 · every run a race</small></div>
+      <div class="arrow">→</div>
+      <div class="bignum gold">6′31″<small>/km · November 2024 · race day</small></div>
+    </div>
+    <p>Wait. I did that? The guy who ran 7′16″/km just ran 6′31″/km. Same guy. I had to slow down to get faster.</p>
+    <div class="shot">
+      <img src="images/run-2024-11-30-strava.png" alt="Strava activity: Singapore Marathon 2024, fastest 5K ever">
+      <p class="caption">Strava called it my fastest 5K ever.</p>
+    </div>
+    <p>That surprise is why I fell in love with running. Not the medal. The feeling of finding out I could do something I thought was beyond my limit.</p>
+  </div>
+  <figure class="wide" style="max-width:560px">
+    <img src="images/nyc-marathon.jpg" alt="Kevin running the 2026 TCS New York City Marathon">
+    <p class="caption">Two years later, the same slow, easy running carried me through the 2026 TCS New York City Marathon.</p>
+  </figure>
+</section>
+
+<!-- ================= YOUR TURN: INTERACTIVE FLOWCHART ================= -->
+<section id="your-turn">
+  <div class="col">
+    <p class="kicker">Your turn</p>
+    <h2>Your first correct run</h2>
+    <p>Answer a few questions, and I'll walk you through it, step by step.</p>
+    <!-- the script fills this box with one question at a time -->
+    <div class="flow" id="flow"></div>
+  </div>
+</section>
+
+<!-- ================= ENDING ================= -->
+<section class="ending">
+  <div class="ending-split">
+    <figure class="ending-photo">
+      <img src="images/columbia-medal.jpg" alt="Kevin in a Columbia graduation gown, biting his NYC Marathon medal in front of the Alma Mater statue">
+      <figcaption>My NYC Marathon medal, in front of Columbia's Alma Mater statue.</figcaption>
+    </figure>
+    <div class="ending-text">
+      <p class="kicker">The finish line</p>
+      <h2>You'd be surprised what your body can do.</h2>
+      <p class="lead">In 2022, one kilometer was my limit. I also never thought I'd attend an Ivy League school.</p>
+      <p class="big">But here I am.</p>
+      <p>At Columbia University, with a marathon medal of my own. Neither happened overnight. Both started with one slow, uncomfortable first step.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://www.nyrr.org/openrun" target="_blank" rel="noopener">Find a free NYRR Open Run</a>
+        <a class="btn" href="https://www.nyrr.org/races-and-events" target="_blank" rel="noopener">Sign up for your first 5K</a>
+      </div>
+      <p>Then share your first correct run with <strong>#MyFirstCorrectRun</strong> and tag <strong>@nyrr</strong>.</p>
+      <p class="safety">If you have a heart condition or other health concerns, check with a doctor before you start, especially before interval training.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    <p><strong>About the data.</strong> All runs were recorded on my Apple Watch and Strava. My zone 2 range (about 140 to 158 bpm) is approximate; your zones will be different.</p>
+    <p><strong>Sources.</strong></p>
+    <p>Helgerud, J., Høydal, K., Wang, E., Karlsen, T., Berg, P., Bjerkaas, M., Simonsen, T., Helgesen, C., Hjorth, N., Bach, R., &amp; Hoff, J. (2007). Aerobic high-intensity intervals improve VO2max more than moderate training. <em>Medicine &amp; Science in Sports &amp; Exercise, 39</em>(4), 665–671. <a href="https://doi.org/10.1249/mss.0b013e3180304570" target="_blank" rel="noopener">https://doi.org/10.1249/mss.0b013e3180304570</a></p>
+    <p>Persinger, R., Foster, C., Gibson, M., Fater, D. C. W., &amp; Porcari, J. P. (2004). Consistency of the talk test for exercise prescription. <em>Medicine &amp; Science in Sports &amp; Exercise, 36</em>(9), 1632–1636.</p>
+    <p>Seiler, S. (2010). What is best practice for training intensity and duration distribution in endurance athletes? <em>International Journal of Sports Physiology and Performance, 5</em>(3), 276–291.</p>
+    <p>Student project for The Strategic Storyteller, Columbia University (Fall 2026). A concept pitch for New York Road Runners; not affiliated with or endorsed by NYRR.</p>
+  </div>
+</footer>
+
+<script>
+/* =============================================================
+   PART A. HOOK BUTTONS
+   ============================================================= */
+function answerHook(answer) {                                     // runs when Yes or No is clicked
+  document.getElementById('reply-yes').classList.add('hidden');   // hide the "yes" reply (in case it was shown)
+  document.getElementById('reply-no').classList.add('hidden');    // hide the "no" reply
+  document.getElementById('reply-' + answer).classList.remove('hidden'); // show the reply that matches the click
+  document.getElementById('reply-both').classList.remove('hidden');      // show the shared line below it
+}
+
+/* =============================================================
+   PART B. RUN DATA (edit numbers here if anything changes)
+   ============================================================= */
+const may10 = [172, 181, 180, 184, 185];   // heart rate per km, May 10, 2024 (from the splits screenshot)
+const may29 = [141, 144, 143, 145, 147];   // heart rate per km, May 29, 2024 (first zone 2 run)
+const zone2 = [140, 158];                  // my approximate zone 2 range in bpm
+const maxHR = 194;                         // my maximum heart rate
+// pace timeline: day = days after May 1, 2024; pace = minutes per km as a decimal (7′01″ = 7.02)
+const runs = [
+  { id: 'may10', day: 9,   pace: 7.02,  hr: 181, label: 'May 10 · 7′01″/km' },
+  { id: 'may21', day: 20,  pace: 7.27,  hr: 176, label: 'May 21 · 7′16″/km' },
+  { id: 'may29', day: 28,  pace: 11.28, hr: 144, label: 'May 29 · 11′17″/km' },
+  { id: 'oct',   day: 172, pace: 10.83, hr: 156, label: 'Oct 20 · 10′50″/km' },
+  { id: 'nov',   day: 207, pace: 9.93,  hr: 145, label: 'Nov 24 · 9′56″/km' },
+];
+
+/* =============================================================
+   PART C. DRAWING THE CHART
+   The SVG is 600 wide x 400 tall. These helpers turn data into positions.
+   ============================================================= */
+const svg = document.getElementById('chart');                    // the empty <svg> in the page
+const NS = 'http://www.w3.org/2000/svg';                         // required "namespace" for creating SVG elements
+
+function el(tag, attrs, parent) {                                // small helper: create an SVG element
+  const e = document.createElementNS(NS, tag);                   // make the element (line, circle, text, ...)
+  for (const k in attrs) e.setAttribute(k, attrs[k]);            // copy each attribute onto it
+  (parent || svg).appendChild(e);                                // add it to the chart (or to a group)
+  return e;                                                      // give it back so we can change it later
+}
+
+// --- scales: convert data values into x/y positions on the chart ---
+const hrX = km => 70 + (km - 1) * 120;                           // km 1..5  -> x 70..550
+const hrY = bpm => 360 - (bpm - 120) * 4;                        // 120..200 bpm -> y 360..40 (higher bpm = higher up)
+const paceX = day => 70 + day * 480 / 220;                       // May 1..Dec 7 -> x 70..550
+const paceY = p => 360 - (p - 6) * (320 / 7);                    // pace 6..13 min/km -> y 360..40
+// NOTE: slower paces are bigger numbers, so they sit HIGHER on this chart (the chart title says so).
+
+// ---------- Chart 1: heart rate per km ----------
+const g1 = el('g', {});                                          // group holding the whole heart-rate chart
+
+const band = el('rect', { x: 70, y: hrY(zone2[1]), width: 480, height: hrY(zone2[0]) - hrY(zone2[1]),
+                          fill: '#12a37a', 'fill-opacity': .15, class: 'fadeable' }, g1); // zone 2 shaded band (fill-opacity keeps it light)
+const bandLabel = el('text', { x: 78, y: hrY(zone2[0]) - 8, class: 'label fadeable', fill: '#12a37a' }, g1); // label sits inside the band, bottom-left
+bandLabel.textContent = 'Zone 2';                                // label next to the band
+
+for (let b = 120; b <= 200; b += 20) {                           // horizontal grid lines every 20 bpm
+  el('line', { x1: 70, x2: 550, y1: hrY(b), y2: hrY(b), stroke: '#dde3ea' }, g1);
+  el('text', { x: 60, y: hrY(b) + 4, 'text-anchor': 'end', class: 'label' }, g1).textContent = b;
+}
+for (let k = 1; k <= 5; k++) {                                   // x-axis labels: km 1 to 5
+  el('text', { x: hrX(k), y: 385, 'text-anchor': 'middle', class: 'label' }, g1).textContent = 'km ' + k;
+}
+el('text', { x: 70, y: 22, class: 'label' }, g1).textContent = 'Heart rate (bpm) per kilometer';
+
+const maxLine = el('line', { x1: 70, x2: 550, y1: hrY(maxHR), y2: hrY(maxHR), stroke: '#ff5a1f',
+                             'stroke-dasharray': '6 6', class: 'fadeable' }, g1);       // dotted line at max heart rate
+const maxLabel = el('text', { x: 550, y: hrY(maxHR) - 8, 'text-anchor': 'end', class: 'label fadeable', fill: '#ff5a1f' }, g1);
+maxLabel.textContent = 'My max: 194';
+
+const toPath = arr => arr.map((v, i) => (i ? 'L' : 'M') + hrX(i + 1) + ',' + hrY(v)).join(' '); // data -> SVG path text
+const lineHard = el('path', { d: toPath(may10), stroke: '#ff5a1f', class: 'series draw' }, g1); // red line, May 10
+const lineEasy = el('path', { d: toPath(may29), stroke: '#12a37a', class: 'series draw' }, g1); // teal line, May 29
+const tagHard = el('text', { x: hrX(5) + 8, y: hrY(185) + 4, class: 'label fadeable', fill: '#ff5a1f' }, g1);
+tagHard.textContent = 'May 10';
+const tagEasy = el('text', { x: hrX(5) + 8, y: hrY(147) + 4, class: 'label fadeable', fill: '#12a37a' }, g1);
+tagEasy.textContent = 'May 29';
+
+// bpm number + small dot at every kilometer (red labels above the red line, teal labels below the teal line)
+const pointLabels = (arr, color, dy) => arr.map((v, i) => {
+  const c = el('circle', { cx: hrX(i + 1), cy: hrY(v), r: 4.5, fill: color, class: 'fadeable' }, g1);   // dot on the line
+  const t = el('text', { x: hrX(i + 1), y: hrY(v) + dy, 'text-anchor': 'middle', class: 'val fadeable', fill: color }, g1);
+  t.textContent = v;                                                                                   // the bpm value
+  return [c, t];
+}).flat();
+const hardPoints = pointLabels(may10, '#ff5a1f', -12);           // labels 12px above each red point
+const easyPoints = pointLabels(may29, '#12a37a', 22);            // labels 22px below each teal point
+
+// ---------- Chart 2: pace over time ----------
+const g2 = el('g', { class: 'fadeable' });                       // group holding the pace timeline (starts hidden)
+for (let p = 6; p <= 13; p += 1) {                               // grid line every minute of pace
+  el('line', { x1: 70, x2: 550, y1: paceY(p), y2: paceY(p), stroke: '#dde3ea' }, g2);
+  el('text', { x: 60, y: paceY(p) + 4, 'text-anchor': 'end', class: 'label' }, g2).textContent = p + '′00″';
+}
+[['May', 0], ['Jul', 61], ['Sep', 123], ['Nov', 184]].forEach(([m, d]) => {   // month labels on the x-axis
+  el('text', { x: paceX(d), y: 385, 'text-anchor': 'middle', class: 'label' }, g2).textContent = m;
+});
+el('text', { x: 70, y: 22, class: 'label' }, g2).textContent = 'Pace (min/km) · higher = slower';
+
+const dots = {};                                                 // remember each dot so we can highlight it
+runs.forEach(r => {
+  const color = r.hr > 160 ? '#ff5a1f' : '#12a37a';              // red if it was a "hard" run, teal if easy
+  dots[r.id] = el('circle', { cx: paceX(r.day), cy: paceY(r.pace), r: 7, fill: color, class: 'dot' }, g2);
+  dots[r.id].dataset.base = color;                               // remember its normal color
+  const t = el('text', { x: paceX(r.day), y: paceY(r.pace) - 14, 'text-anchor': 'middle', class: 'label' }, g2);
+  t.textContent = r.label;                                       // date and pace above each dot
+  if (r.id === 'may10') t.setAttribute('y', paceY(r.pace) + 28);  // May 10 label goes below its dot
+  if (r.id === 'may21') {                                         // May 21 label goes up and to the right
+    t.setAttribute('x', paceX(r.day) + 12); t.setAttribute('text-anchor', 'start');
+  }
+});
+const raceDot = el('circle', { cx: paceX(213), cy: paceY(8), r: 12, fill: 'none', stroke: '#ffb81c',
+                               'stroke-width': 3, class: 'fadeable pulse' }, g2);        // mystery dot for race day
+const raceQ = el('text', { x: paceX(213), y: paceY(8) + 6, 'text-anchor': 'middle', class: 'label fadeable', fill: '#ffb81c' }, g2);
+raceQ.textContent = '?';                                         // the answer is revealed later on the page
+
+/* ---------- which parts are visible in each state ---------- */
+function setState(s) {
+  const show = (node, on) => node.classList.toggle('on', on);    // turn a fadeable/draw part on or off
+  const isTimeline = ['timeline', 'oct', 'nov', 'race'].includes(s);
+  g1.style.opacity = isTimeline ? 0 : 1;                         // hide chart 1 when the timeline is showing
+  g1.style.transition = 'opacity .6s';
+  show(g2, isTimeline);                                          // show chart 2 only in timeline states
+  show(lineHard, !isTimeline);                                   // red line is visible in every chart-1 state
+  show(tagHard, !isTimeline);
+  show(maxLine, s === 'hardMax');  show(maxLabel, s === 'hardMax');
+  show(band, ['band', 'easy'].includes(s));  show(bandLabel, ['band', 'easy'].includes(s));
+  show(lineEasy, s === 'easy');  show(tagEasy, s === 'easy');
+  hardPoints.forEach(e => show(e, !isTimeline));                 // bpm labels follow their line
+  easyPoints.forEach(e => show(e, s === 'easy'));
+  const active = { timeline: 'may29', oct: 'oct', nov: 'nov' }[s]; // which dot the current (gold) card talks about
+  runs.forEach(r => {
+    const on = r.id === active;
+    dots[r.id].setAttribute('r', on ? 12 : 7);                    // the discussed dot gets bigger
+    dots[r.id].setAttribute('fill', on ? '#ffb81c' : dots[r.id].dataset.base); // and turns gold, like its card
+    dots[r.id].setAttribute('stroke', on ? '#0b1f3a' : 'none');   // with a dark ring so it pops
+    dots[r.id].setAttribute('stroke-width', 2);
+  });
+  show(raceDot, s === 'race');  show(raceQ, s === 'race');
+}
+
+/* ---------- watch the step cards while the reader scrolls ---------- */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    document.querySelectorAll('.step').forEach(st => st.classList.remove('active')); // un-highlight all cards
+    e.target.classList.add('active');                            // highlight the card driving the chart
+    setState(e.target.dataset.state);                            // and redraw the chart to match it
+  });
+}, { rootMargin: '-65% 0px -35% 0px' });                         // trigger line sits 65% down the screen, so cards change the chart before covering it
+document.querySelectorAll('.step').forEach(s => observer.observe(s));
+setState('hard');                                                // starting state before any scrolling
+
+/* =============================================================
+   PART D. TIME REVEAL
+   ============================================================= */
+function revealTime() {
+  document.getElementById('reveal').classList.remove('hidden');   // show the hidden result
+  document.getElementById('reveal-btn').classList.add('hidden');  // hide the button
+}
+
+/* =============================================================
+   PART E. FLOWCHART ("Your first correct run")
+   - Each "node" is one card: a section (chapter), a title, some text, and choices.
+   - "device" decides how the card is drawn:
+       'home'  = a phone home screen (the first question)
+       'phone' = a running-app screen (the "no watch" path)
+       'watch' = a smartwatch screen (the "I have a watch" path)
+       no device = a plain card (the "How did it feel?" chapter)
+   - Each chapter has a checkpoint (its first card), so readers can go back to it.
+   Edit the words freely; keep the ids (like 'watchdone') unchanged.
+   ============================================================= */
+const COROS_LT = 'https://support.coros.com/hc/en-us/articles/14990572238484-Fitness-Tests'; // lactate threshold test guide
+const NORWEGIAN_4X4 = 'https://doi.org/10.1249/mss.0b013e3180304570';                       // Helgerud et al. (2007), the 4x4 study
+
+const sections = {                                              // chapter number, name, and checkpoint card
+  first: { num: 1, name: 'Your first run',       start: 'start' },
+  feel:  { num: 2, name: 'How it felt',          start: 'feel' },
+  watch: { num: 3, name: 'Running with a watch', start: 'watch' },
+  fivek: { num: 4, name: 'Your first 5K',        start: 'fivek' },
+};
+
+// reusable message shown after every "How did it feel?" answer
+const PROUD = "<div class='note'>Whatever you felt, you just finished your first <strong>correct</strong> run, and I'm proud of you. Keep doing this two or three times a week. When you're ready to train smarter, a running watch shows your effort instead of guessing.</div>";
+
+// reusable pieces of the running-app screen
+const MAP = "<div class='map'><svg viewBox='0 0 200 110'><path d='M20 90 C 50 20, 90 100, 120 50 S 170 20, 185 30' fill='none' stroke='#fc4c02' stroke-width='4' stroke-linecap='round'/></svg></div>";
+const stats = (time, dist, pace) => `<div class='stats'><div class='stat'><b>${time}</b><span>Time</span></div><div class='stat'><b>${dist}</b><span>Distance (km)</span></div><div class='stat'><b>${pace}</b><span>Pace</span></div></div>`;
+
+const nodes = {
+  /* ---------- Chapter 1: your first run ---------- */
+  start: { section: 'first', device: 'home', title: 'Do you own a smartwatch?',
+    text: "<p>Tap an app on the phone to answer.</p>",
+    apps: [ // the two tappable app icons on the home screen
+      { icon: '⌚', bg: '#111', label: 'Yes, I have a watch', next: 'watch' },
+      { icon: '👟', bg: '#fc4c02', label: 'No, just my phone', next: 'nowatch' } ] },
+
+  nowatch: { section: 'first', device: 'phone', title: 'No problem. Download Strava.',
+    bar: 'Record', screen: MAP + stats('00:00', '0.00', '–'),
+    text: "<p>It's free. It uses your phone's GPS to record your distance and time, so you can look back on how far you've come. Press record, put your phone in your pocket, and go.</p>",
+    choices: [['Start', 'company']] },
+
+  company: { section: 'first', device: 'phone', title: 'Are you running alone or with a friend?',
+    bar: 'Record', screen: "<div class='app-q'>Who's running with you?</div>",
+    text: '<p>Either way works. Your choice changes how you check your effort.</p>',
+    choices: [['Alone', 'alone'], ['With a friend', 'friend']] },
+
+  alone: { section: 'first', device: 'phone', title: 'Sing while you run.',
+    bar: '● Recording', screen: "<div class='music'>♪ Now playing<br><b>A song you know by heart</b><br><span>Sing one line out loud</span></div>" + stats('00:12', '1.21', 'Hidden'),
+    text: "<p>Put on your headphones and play a song you know by heart. Every few minutes, sing a line out loud.</p><p>If you can sing it without gasping, you're at the right effort. If you can't, <strong>slow down</strong>, even if it feels like walking. Don't look at your pace. Pace doesn't matter today.</p><div class='note'>On my old runs, I couldn't have sung a single word.</div>",
+    choices: [['I finished my run', 'feel']] },
+
+  friend: { section: 'first', device: 'phone', title: 'Talk while you run.',
+    bar: '● Recording', screen: "<div class='chat'><div class='bubble them'>How's your week going?</div><div class='bubble me'>Busy, but good! I finally started running.</div></div>" + stats('00:12', '1.21', 'Hidden'),
+    text: "<p>You should be able to answer your friend in a full sentence without gasping. If you can't, <strong>slow down</strong>. Don't look at your pace. Pace doesn't matter today.</p>",
+    choices: [['I finished my run', 'feel']] },
+
+  /* ---------- Chapter 2: how it felt (plain cards) ---------- */
+  feel: { section: 'feel', title: 'How did it feel?', text: '',
+    choices: [['I loved it', 'loved'], ['I hated it', 'hated'], ['Somewhere in between', 'between']] },
+
+  loved: { section: 'feel', title: 'Look at you!',
+    text: "<p>Most people need weeks before running feels good, and you enjoyed it on day one. Hold on to that feeling. The secret to keeping it is simple: keep your runs this easy.</p>" + PROUD,
+    choices: [['I got a watch', 'watch'], ['Not yet', 'keepgoing']] },
+
+  hated: { section: 'feel', title: "That's okay. I hated it too.",
+    text: "<p>Honestly, almost every beginner feels this way, me included. Your legs, lungs, and heart are learning something new, and the first few runs are always the hardest. It gets easier much faster than you think. Give it three more easy runs before you decide.</p>" + PROUD,
+    choices: [['I got a watch', 'watch'], ['Not yet', 'keepgoing']] },
+
+  between: { section: 'feel', title: "That's actually a great sign.",
+    text: "<p>Not hating it means you didn't push too hard, and that's exactly the point. Keep it easy, and running will slowly grow on you.</p>" + PROUD,
+    choices: [['I got a watch', 'watch'], ['Not yet', 'keepgoing']] },
+
+  keepgoing: { section: 'feel', title: 'No rush.',
+    text: "<p>Keep running easy with the sing test, two or three times a week. Your first goal isn't speed. It's showing up.</p>",
+    choices: [['I got a watch now', 'watch']] },
+
+  /* ---------- Chapter 3: running with a watch ---------- */
+  watch: { section: 'watch', device: 'watch', title: 'Run in zone 2.',
+    screen: "<div class='w-top'><span class='w-app'>OUTDOOR RUN</span><span>6:30</span></div><div class='w-hr'>145<span>♥</span></div><div class='w-zones'><i></i><i class='on'></i><i></i><i></i><i></i></div><div class='w-zone-label'>ZONE 2</div>",
+    text: `<p>Your watch shows heart rate zones. Find <strong>zone 2</strong> (most running watches set it up for you) and stay inside it for your whole run.</p><p>Ignore your pace. If your heart rate climbs out of zone 2, slow down or walk until it drops.</p><div class='note'>FYI: for more accurate zones, your watch may offer a lactate threshold test. <a href='${COROS_LT}' target='_blank' rel='noopener'>Here's how COROS explains it.</a> For your first runs, your watch's default zones are fine.</div>`,
+    choices: [['I finished my run', 'watchdone']] },
+
+  watchdone: { section: 'watch', device: 'watch', title: 'Congratulations: your first measured easy run.',
+    screen: "<div class='w-check'>✓</div><div class='w-big'>Easy run<br>complete</div><div class='w-small'>80% of your runs<br>should look like this</div>",
+    text: "<p>It's supposed to feel slow and easy. This is where you'll spend most of your time, about 80% of your running. It may feel like nothing is happening, but I promise it works. There are no shortcuts.</p><div class='note'>My first one was 11′17″/km. Six months later, I raced at 6′31″/km.</div>",
+    choices: [["I'm ready for the next step", 'fivek'], ['Not yet', 'keepgoing2']] },
+
+  keepgoing2: { section: 'watch', device: 'watch', title: 'Take your time.',
+    screen: "<div class='w-app'>THIS WEEK</div><div class='w-big'>Keep it<br>easy</div><div class='w-small'>Zone 2 · 2 to 3 runs</div>",
+    text: "<p>Keep running in zone 2, two or three times a week. Your easy pace will get faster on its own, just like mine did. Come back when you're ready.</p>",
+    choices: [["I'm ready now", 'fivek']] },
+
+  /* ---------- Chapter 4: your first 5K (still on the watch) ---------- */
+  fivek: { section: 'fivek', device: 'watch', title: 'Sign up for your first 5K.',
+    screen: "<div class='w-app'>YOUR WEEK</div><div class='w-row'><b class='z2'>Easy</b><span>Zone 2</span></div><div class='w-row'><b class='z3'>Long</b><span>3 to 7 km</span></div><div class='w-row'><b class='z4'>4x4</b><span>Zone 4</span></div>",
+    text: `<p>I promise you'll love it: the crowd, the strangers cheering, the surprise at the finish. Here's how to train:</p><ul><li><strong>Most runs:</strong> easy, in zone 2.</li><li><strong>One long run a week:</strong> add 1 km at a time. Aim for 7 km. If 5 km or even 3 km is your longest, that's completely fine. Anything above 7 km is optional.</li><li><strong>The step I skipped:</strong> after a few weeks of comfortable easy runs, add one interval session a week, the Norwegian 4x4. Warm up, then run 4 minutes in <strong>zone 4</strong> and 3 minutes easy. Repeat 4 times, then cool down. Don't chase a pace; just keep your heart rate in zone 4. <a href='${NORWEGIAN_4X4}' target='_blank' rel='noopener'>Read the study behind the 4x4 method.</a></li></ul><div class='note'>I went into my first 5K with zero prep beyond zone 2. You don't have to.</div>`,
+    choices: [["I'm signed up", 'final']] },
+
+  final: { section: 'fivek', device: 'watch', title: 'Good luck on your 5K.',
+    screen: "<div class='w-app'>RACE DAY</div><div class='w-big'>🏁<br>Good luck!</div><div class='w-small'>#MyFirstCorrectRun</div>",
+    text: "<p>Congratulations: you've fallen in love with running.</p><p>Share your first correct run with <strong>#MyFirstCorrectRun</strong> and tag <strong>@nyrr</strong>.</p>",
+    choices: [] },
+};
+
+const flowBox = document.getElementById('flow');                 // the box where cards appear
+let history = [{ id: 'start', answer: null }];                   // every card visited so far, with the answer that led there
+let lastDevice = null;                                           // the device drawn last time (to animate changes)
+
+/* --- how each device is drawn --- */
+function drawHome(n) {                                           // phone home screen with tappable app icons
+  const apps = n.apps.map(a => `<button class="app" data-next="${a.next}" data-answer="${a.label}">
+      <span class="app-icon" style="background:${a.bg}">${a.icon}</span>${a.label}</button>`).join('');
+  const deco = ['📷', '🎵', '🗺️', '☀️'].map(i => `<span class="app deco"><span class="app-icon">${i}</span></span>`).join(''); // decorative icons
+  return `<div class="device phone"><div class="notch"></div><div class="phone-screen home-screen">
+      <div class="status"><span>6:30</span><span>●●● 100%</span></div>
+      <div class="widget">${n.title}</div>
+      <div class="apps">${apps}</div>
+      <div class="dock">${deco}</div></div></div>`;
+}
+function drawPhone(n, buttons) {                                 // running-app screen (Strava-style)
+  return `<div class="device phone"><div class="notch"></div><div class="phone-screen app-screen">
+      <div class="app-bar">${n.bar}</div>${n.screen}<div class="a-btns">${buttons}</div></div></div>`;
+}
+function drawWatch(n, buttons) {                                 // smartwatch screen
+  return `<div class="device watch"><div class="crown"></div><div class="screen">${n.screen}<div class="w-btns">${buttons}</div></div></div>`;
+}
+
+function render() {
+  const cur = history[history.length - 1];                       // the card we're on now
+  const n = nodes[cur.id];                                       // its content
+  const sec = sections[n.section];                               // its chapter
+  const device = n.device || null;
+
+  // breadcrumb: only the answers given inside the current chapter
+  const firstInSection = history.findIndex(h => nodes[h.id].section === n.section);
+  const crumbs = history.slice(firstInSection + 1).map(h => h.answer);
+  const trail = crumbs.length ? `<div class="trail">${crumbs.join(' → ')}</div>` : '';
+  const chapter = `<div class="chapter">Chapter ${sec.num} · ${sec.name}</div>`;
+
+  // "level up" banner when a reader who ran with a phone now has a watch
+  const prev = history.length > 1 ? nodes[history[history.length - 2].id] : null;
+  const banner = (device === 'watch' && prev && prev.section === 'feel')
+    ? `<div class="level-up">Level up: you've got a watch. Let's measure your effort instead of guessing.</div>` : '';
+
+  // choice buttons, styled for each device
+  const btnClass = { phone: 'a-btn', watch: 'w-btn' }[device] || 'btn';
+  const choiceBtns = (n.choices || []).map(([label, next]) =>
+    `<button class="${btnClass}" data-next="${next}">${label}</button>`).join('');
+
+  // navigation buttons, bottom-right: Back, back to this chapter's checkpoint, Start over
+  let nav = '';
+  if (history.length > 1) nav += `<button class="nav-btn" data-nav="back"><span>← Back</span></button>`;
+  if (cur.id !== sec.start && history.some(h => h.id === sec.start))
+    nav += `<button class="nav-btn checkpoint" data-nav="checkpoint"><span>↺ Back to: ${sec.name}</span></button>`;
+  if (history.length > 1) nav += `<button class="nav-btn reset" data-nav="reset"><span>Start over</span></button>`;
+  nav = nav ? `<div class="flow-nav">${nav}</div>` : '';
+
+  // build the card: a device with notes beside it, or a plain card
+  let body;
+  if (device) {
+    const frame = device === 'home' ? drawHome(n) : device === 'phone' ? drawPhone(n, choiceBtns) : drawWatch(n, choiceBtns);
+    const notesTitle = device === 'home' ? '' : `<h3>${n.title}</h3>`;   // the home screen already shows the question
+    const homeTitle = device === 'home' ? `<h3>${n.title}</h3>` : '';
+    body = `<div class="device-wrap">${frame}<div class="device-notes">${trail}${homeTitle}${notesTitle}${n.text}</div></div>`;
+  } else {
+    body = `${trail}<h3>${n.title}</h3>${n.text}<div class="choices">${choiceBtns}</div>`;
+  }
+  flowBox.innerHTML = chapter + banner + body + nav;
+
+  // color theme per device, plus a zoom-in animation whenever the device changes
+  flowBox.className = 'flow' + (device ? ' mode-' + device : '') + (device && device !== lastDevice ? ' enter' : '');
+  lastDevice = device;
+
+  // make the buttons work
+  flowBox.querySelectorAll('[data-next]').forEach(b => b.onclick = () => {
+    history.push({ id: b.dataset.next, answer: b.dataset.answer || b.textContent }); render(); // go to the next card
+  });
+  flowBox.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+    const action = b.dataset.nav;
+    if (action === 'back') history.pop();                                         // one step back
+    if (action === 'checkpoint') {                                                // back to the start of this chapter
+      const i = history.map(h => h.id).lastIndexOf(sec.start);
+      history = history.slice(0, i + 1);
+    }
+    if (action === 'reset') history = [{ id: 'start', answer: null }];           // all the way back to question 1
+    render();
+  });
+}
+render();                                                        // show the first question when the page loads
+</script>
+
+
+</body>
+</html>
