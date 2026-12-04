@@ -849,7 +849,7 @@ function render() {
   const firstInSection = history.findIndex(h => nodes[h.id].section === n.section);
   const crumbs = history.slice(firstInSection + 1).map(h => h.answer);
   const trail = crumbs.length ? `<div class="trail">${crumbs.join(' → ')}</div>` : '';
-  const chapter = `<div class="chapter">Chapter ${sec.num} · ${sec.name}</div>`;
+  const chapter = '';                                           // chapter labels removed so the flow reads as one story (sections still power the checkpoints)
 
   // "level up" banner when a reader who ran with a phone now has a watch
   const prev = history.length > 1 ? nodes[history[history.length - 2].id] : null;
