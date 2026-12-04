@@ -109,7 +109,9 @@
     .chip { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: 0; }
     .step[data-color="hot"] .chip { background: var(--hot); }
     .step[data-color="easy"] .chip { background: var(--easy); }
-    .step[data-color="gold"] .chip { background: var(--gold); }                                       /* first card starts below the chart */
+    .step[data-color="gold"] .chip { background: none; width: auto; height: auto; }      /* gold cards show a star... */
+    .step[data-color="gold"] .chip::before { content: "★"; color: var(--gold); font-size: 18px; } /* ...matching the star on the chart */
+    .step .tip { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }   /* small fun fact inside a card */                                       /* first card starts below the chart */
     .step:last-child { margin-bottom: 40vh; }
     @media (min-width: 1000px) { .step { margin-left: 6vw; } }                    /* on wide screens, cards sit on the left */
     @media (max-width: 700px) {                                                   /* phones: chart pinned to the top, cards pass below it */
@@ -129,7 +131,7 @@
     .fadeable { transition: opacity .6s; opacity: 0; }                            /* parts that fade in by state */
     .fadeable.on { opacity: 1; }
     .dot { transition: r .4s, opacity .6s; }
-    .pulse { animation: pulse 1.2s infinite; }
+    .pulse.on { animation: pulse 1.2s infinite; }                                 /* only pulses while visible */
     @keyframes pulse { 50% { opacity: .3; } }
 
     /* ---------- 6. BIG NUMBERS AND PHOTOS ---------- */
@@ -147,6 +149,25 @@
     /* ---------- 7. TIME REVEAL ---------- */
     .reveal-box { text-align: center; margin: 40px 0; padding: 36px 20px; background: var(--ink); color: #fff; border-radius: 16px; }
     .reveal-box .bignum { color: var(--gold); }
+    /* result: two clean stat blocks (time | pace) separated by a thin line */
+    .result { display: flex; justify-content: center; align-items: stretch; margin: 8px 0 18px; }
+    .stat-block { display: flex; flex-direction: column; align-items: center; padding: 0 clamp(24px, 6vw, 64px); }
+    .stat-block .label { font: 700 12px "Inter", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #aab4c3; }
+    .stat-block .value { font: 800 clamp(56px, 10vw, 88px)/1 "Barlow Condensed", sans-serif; color: var(--gold); margin: 6px 0 4px; }
+    .stat-block .unit { font-size: 14px; color: #aab4c3; }
+    .result .divider { width: 1px; background: rgba(255,255,255,.25); }
+    @media (max-width: 520px) {                                                   /* phones: stack time above pace */
+      .result { flex-direction: column; align-items: center; gap: 18px; }
+      .result .divider { width: 60%; height: 1px; }
+    }
+    /* fun-fact cards */
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 28px 0; }
+    .fact { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--blue); border-radius: 10px; padding: 16px; }
+    .fact b { display: block; font: 800 40px/1 "Barlow Condensed", sans-serif; color: var(--blue); margin-bottom: 6px; }
+    .fact p { margin: 0; font-size: 15px; line-height: 1.5; }
+    .fact .key { color: var(--hot); }                                          /* the key takeaway in each fact card */
+    .fact cite { display: block; margin-top: 8px; font-size: 12px; font-style: normal; color: var(--muted); }
+    .funfact { background: #fff8e6; border-left: 5px solid var(--gold); border-radius: 8px; padding: 12px 16px; font-size: 16px; margin: 20px 0; }
 
     /* ---------- 8. FLOWCHART ---------- */
     .flow { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 28px; min-height: 280px;
@@ -258,6 +279,32 @@
     .a-btn:nth-child(2) { background: #fff; color: #fc4c02; box-shadow: inset 0 0 0 2px #fc4c02; }
     .flow.mode-phone .note, .flow.mode-home .note { border-left-color: #fc4c02; }
 
+    /* MESSAGES APP (iMessage-style chat with Kevin) */
+    .msg-screen { background: #fff; color: #111; }
+    .msg-head { padding: 40px 12px 8px; text-align: center; background: #f6f6f8; border-bottom: 1px solid #e5e5ea; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 3px; display: grid; place-items: center;
+              background: linear-gradient(135deg, var(--blue), var(--hot)); color: #fff; font-weight: 800; font-size: 16px; }
+    .msg-name { font-size: 11px; color: #333; }
+    .thread { flex: 1; overflow-y: auto; padding: 10px 10px 6px; display: flex; flex-direction: column; gap: 3px; }
+    .b { max-width: 80%; padding: 7px 11px; border-radius: 17px; font-size: 12.5px; line-height: 1.35; }
+    .b.in { background: #e9e9eb; color: #111; align-self: flex-start; border-bottom-left-radius: 5px; }    /* Kevin's texts: gray, left */
+    .b.out { background: #0a84ff; color: #fff; align-self: flex-end; border-bottom-right-radius: 5px; margin: 6px 0; } /* reader's texts: blue, right */
+    .b.new { opacity: 0; animation: pop .35s forwards; }                       /* new messages pop in one by one */
+    @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+    .quick { padding: 8px 10px 14px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; border-top: 1px solid #e5e5ea; }
+    .q-btn { background: #fff; color: #0a84ff; border: 1.5px solid #0a84ff; border-radius: 16px; padding: 6px 11px; font: 600 12px "Inter", sans-serif; cursor: pointer; }
+    .q-btn:hover { background: #0a84ff; color: #fff; }
+    .flow.swap .phone-screen { animation: slideIn .45s ease; }                 /* switching apps on the same phone */
+    @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } }
+    /* the chat gets a bigger phone, centered, with the short heading above it */
+    .flow.mode-messages .device-wrap { grid-template-columns: 1fr; justify-items: center; gap: 12px; padding-top: 0; }
+    .flow.mode-messages .device-notes { order: -1; text-align: center; }                 /* heading sits above the phone */
+    .flow.mode-messages .device-notes h3 { margin-bottom: 4px; }
+    .flow.mode-messages .device-notes p { margin: 0; color: var(--muted); font-size: 15px; }
+    .flow.mode-messages .phone { width: min(400px, 92vw); height: min(720px, 85vh); }  /* larger phone = less scrolling */
+    .flow.mode-messages .b { font-size: 15px; padding: 9px 13px; }
+    .flow.mode-messages .q-btn { font-size: 14px; padding: 8px 14px; }
+
     /* ---------- 9. ENDING AND FOOTER ---------- */
     .ending { padding: 0; background: var(--navy); color: #fff; }
     .ending-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }          /* photo left, words right */
@@ -321,18 +368,17 @@
 <!-- ================= PART 1: EVERY RUN WAS A RACE ================= -->
 <section>
   <div class="col">
-    <p class="kicker">Part 1</p>
     <h2>Every run was a race</h2>
     <p>In 2022, one kilometer was my limit.</p>
     <div class="shot">
       <img src="images/run-2022-01-15.png" alt="Apple Fitness summary: 1.05 km in 11 minutes 18 seconds">
-      <p class="caption">January 15, 2022: 1.05 km in 11 minutes and 18 seconds. That was it.</p>
+      <p class="caption">January 15, 2022: 1.05 km. That was it.</p>
     </div>
-    <p>So I did what most beginners do. I ran, I quit. I ran again, I quit again. In my head, there was one rule: <strong>if it wasn't fast, it didn't count as running.</strong></p>
-    <p>By 2024, I was running more, around the same loop in my housing complex in Depok, Indonesia. And every run looked like this.</p>
+    <p>I ran. I quit. Repeat. My only rule: <strong>if it wasn't fast, it didn't count.</strong></p>
+    <p>By 2024, I ran the same loop in Depok, Indonesia, and every run looked like this.</p>
     <figure class="shot">
       <img src="images/depok-route.jpg" alt="Map of a running loop in a housing complex in Depok">
-      <p class="caption">My usual loop in Depok.</p>
+      <p class="caption">My loop in Depok.</p>
     </figure>
   </div>
 </section>
@@ -345,13 +391,13 @@
     <svg id="chart" viewBox="0 0 600 400" role="img" aria-label="Heart rate and pace chart"></svg>
   </div>
   <div class="steps">
-    <div class="step" data-state="hard" data-color="hot"><span class="chip"></span><strong>May 10, 2024.</strong> Five kilometers. My heart rate started at 172 bpm and kept climbing, kilometer after kilometer, up to 185.</div>
-    <div class="step" data-state="hardMax" data-color="hot"><span class="chip"></span>Average: <strong class="hot">181 bpm</strong>, close to my maximum of 194. Every single run felt like a race, and I couldn't understand why running felt so miserable.</div>
-    <div class="step" data-state="band" data-color="easy"><span class="chip"></span>This green band is <strong class="easy">zone 2</strong>, where easy runs are supposed to happen. For me, that's roughly 140 to 158 bpm. I never came close.</div>
-    <div class="step" data-state="easy" data-color="easy"><span class="chip"></span>Then Instagram Reels and YouTube videos kept telling me the same thing: <em>slow down.</em> On <strong>May 29, 2024</strong>, I tried my first zone 2 run. My heart rate stayed between 141 and 147 the whole way.</div>
-    <div class="step" data-state="timeline" data-color="gold"><span class="chip"></span>But slowing down had a cost, and it hurt my ego. Here's my pace over the next six months; higher on this chart means slower. The <strong class="gold">gold dot</strong> is that first zone 2 run: <strong>11′17″/km</strong>.</div>
-    <div class="step" data-state="oct" data-color="gold"><span class="chip"></span><strong>October 20:</strong> my first-ever 15 km, all in zone 2, at <strong>10′50″/km</strong>. Still slow.</div>
-    <div class="step" data-state="nov" data-color="gold"><span class="chip"></span><strong>November 24</strong>, six days before my first race: 12 km at <strong>9′56″/km</strong>, with my heart rate still easy at 145 bpm. My slow pace was getting faster on its own.</div>
+    <div class="step" data-state="hard" data-color="hot"><span class="chip"></span><strong>May 10, 2024.</strong> 5 km. My heart rate climbed from 172 to 185 bpm.</div>
+    <div class="step" data-state="hardMax" data-color="hot"><span class="chip"></span>Average: <strong class="hot">181 bpm</strong>, near my max of 194. Every run was basically a race.</div>
+    <div class="step" data-state="band" data-color="easy"><span class="chip"></span>The green band is <strong class="easy">zone 2</strong>, where easy runs belong. For me, about 140 to 158 bpm. I never came close.</div>
+    <div class="step" data-state="easy" data-color="easy"><span class="chip"></span>Reels and YouTube kept saying: <em>slow down.</em> On <strong>May 29, 2024</strong>, I tried zone 2. My heart rate stayed at 141 to 147 bpm.</div>
+    <div class="step" data-state="timeline" data-color="gold"><span class="chip"></span>The cost? My pace. Higher means slower. The star marks that first zone 2 run: <strong>11′17″/km</strong>.</div>
+    <div class="step" data-state="oct" data-color="gold"><span class="chip"></span><strong>October 20:</strong> my first 15 km, all in zone 2, at <strong>10′50″/km</strong>.</div>
+    <div class="step" data-state="nov" data-color="gold"><span class="chip"></span><strong>November 24:</strong> 12 km at <strong>9′56″/km</strong>, heart rate still just 145 bpm. My easy pace was speeding up on its own.</div>
     <div class="step" data-state="race" data-color="gold"><span class="chip"></span>Then came race day.</div>
   </div>
 </div>
@@ -359,51 +405,55 @@
 <!-- ================= PART 2: THE HUMBLING RUN ================= -->
 <section>
   <div class="col">
-    <p class="kicker">Part 2</p>
     <h2>The humbling run</h2>
-    <p>That first zone 2 run on May 29 was the slowest run of my life. Eight days earlier, I had run 5 km at 7′16″/km.</p>
+    <p>Eight days before my first zone 2 run, I ran 5 km at 7′16″/km. Then this:</p>
     <div class="bignums">
       <div class="bignum hot">7′16″<small>/km · May 21 · 176 bpm</small></div>
       <div class="arrow">→</div>
       <div class="bignum easy">11′17″<small>/km · May 29 · 144 bpm</small></div>
     </div>
-    <p>Four minutes slower, every kilometer. It was humbling. Honestly, I refused to believe it was running. So I rebelled. I kept sneaking in fast runs, because zone 2 felt ridiculously slow.</p>
-    <p>I wasn't disciplined, either. In September 2024, I ran three times. In October, nine. But slowly, the easy runs added up.</p>
+    <p>Four minutes slower per kilometer. It felt like a mistake. It wasn't.</p>
+    <div class="facts">
+      <div class="fact"><b>60 sec</b><p>Week 1 of the NHS Couch to 5K plan: run 60 seconds, walk 90. <strong class="key">New runners are supposed to walk more than they run.</strong></p><cite>NHS (2012)</cite></div>
+      <div class="fact"><b>7′48″</b><p>Average pace per km of a US 5K race finisher, running all-out (39:02 for 5 km). <strong class="key">An easy run should be slower than that.</strong></p><cite>RunRepeat (2019)</cite></div>
+      <div class="fact"><b>80%</b><p>Share of training that elite endurance athletes do at low intensity. <strong class="key">Even the best go slow most of the time.</strong></p><cite>Seiler (2010)</cite></div>
+    </div>
+    <p>I still rebelled, sneaking in fast runs. I wasn't disciplined either: 3 runs in September, 9 in October. But the easy runs added up.</p>
   </div>
 </section>
 
 <!-- ================= PART 3: SINGAPORE (CLIMAX) ================= -->
 <section>
   <div class="col">
-    <p class="kicker">Part 3</p>
     <h2>Singapore</h2>
-    <p>A friend who runs told me to sign up for a race. I had never been to Singapore, so I thought: why not do my first race there?</p>
+    <p>A friend told me to sign up for a race. I'd never been to Singapore. Why not there?</p>
   </div>
   <div class="wide photo-pair">
     <img src="images/sg-bib-mirror.jpg" alt="Mirror photo wearing a race bib">
     <img src="images/sg-start-arch.jpg" alt="Runners gathered under the start arch">
   </div>
   <div class="col">
-    <p class="caption">Left: pinning on a race bib for the first time. Right: the start line, Singapore Marathon 2024.</p>
-    <p>Race morning felt fine. Then I reached the start village and saw thousands of runners. Suddenly, it felt like a real competition, not my usual loop around the housing complex.</p>
+    <p class="caption">My first race bib, and the start line of the 2024 Singapore Marathon.</p>
+    <p>At the start village, thousands of runners. Suddenly, this wasn't my loop in Depok anymore.</p>
   </div>
   <div class="wide photo-pair">
     <video autoplay muted loop playsinline poster="images/race-path-poster.jpg"><source src="videos/race-path.mp4" type="video/mp4"></video>
     <video autoplay muted loop playsinline poster="images/race-road-poster.jpg"><source src="videos/race-road.mp4" type="video/mp4"></video>
   </div>
   <div class="col">
-    <p>What surprised me most was how kind everyone was. Strangers cheered for me. The runner next to me gave me a fist bump for matching his pace, as if to say: <em>let's run this together.</em> In training, I suffered alone. Here, we were all in it together.</p>
-    <p>I crossed the finish line and looked at my watch.</p>
+    <p>Strangers cheered. A runner fist-bumped me for matching his pace. In training, I suffered alone. Here, we ran together.</p>
+    <p>Then I crossed the finish line and checked my watch.</p>
 
     <!-- TIME REVEAL: the result stays hidden until the reader taps the button -->
     <div class="reveal-box">
       <button class="btn" id="reveal-btn" onclick="revealTime()">Tap to see my time</button>
       <div id="reveal" class="hidden">
-        <div class="bignums">
-          <div class="bignum">32:37<small style="color:#ccc">5 km</small></div>
-          <div class="bignum">6′31″<small style="color:#ccc">per km</small></div>
+        <div class="result">
+          <div class="stat-block"><span class="label">Time</span><span class="value">32:37</span><span class="unit">for 5 km</span></div>
+          <div class="divider"></div>
+          <div class="stat-block"><span class="label">Pace</span><span class="value">6′31″</span><span class="unit">per km</span></div>
         </div>
-        <p>Faster than any "race" I had ever run in training. Slower runs had made me faster.</p>
+        <p>Faster than any "race" I'd ever run in training.</p>
       </div>
     </div>
 
@@ -412,25 +462,25 @@
       <div class="arrow">→</div>
       <div class="bignum gold">6′31″<small>/km · November 2024 · race day</small></div>
     </div>
-    <p>Wait. I did that? The guy who ran 7′16″/km just ran 6′31″/km. Same guy. I had to slow down to get faster.</p>
+    <p>Wait. I did that? Same guy. I had to slow down to get faster.</p>
+    <p class="funfact"><strong>Fun fact:</strong> the average US man in his 20s finishes a 5K in 33:19 (RunRepeat, 2019). After six months of "slow" running, I beat it in my first race.</p>
     <div class="shot">
       <img src="images/run-2024-11-30-strava.png" alt="Strava activity: Singapore Marathon 2024, fastest 5K ever">
       <p class="caption">Strava called it my fastest 5K ever.</p>
     </div>
-    <p>That surprise is why I fell in love with running. Not the medal. The feeling of finding out I could do something I thought was beyond my limit.</p>
+    <p>That surprise is why I fell in love with running. Not the medal, but finding out I could do more than I thought.</p>
   </div>
   <figure class="wide" style="max-width:560px">
     <img src="images/nyc-marathon.jpg" alt="Kevin running the 2026 TCS New York City Marathon">
-    <p class="caption">Two years later, the same slow, easy running carried me through the 2026 TCS New York City Marathon.</p>
+    <p class="caption">Two years later, slow running carried me through the 2026 TCS New York City Marathon.</p>
   </figure>
 </section>
 
 <!-- ================= YOUR TURN: INTERACTIVE FLOWCHART ================= -->
 <section id="your-turn">
   <div class="col">
-    <p class="kicker">Your turn</p>
-    <h2>Your first correct run</h2>
-    <p>Answer a few questions, and I'll walk you through it, step by step.</p>
+    <h2>Your turn. Let's run correctly.</h2>
+    <p>Tap your answers, and I'll guide you step by step.</p>
     <!-- the script fills this box with one question at a time -->
     <div class="flow" id="flow"></div>
   </div>
@@ -464,7 +514,9 @@
     <p><strong>About the data.</strong> All runs were recorded on my Apple Watch and Strava. My zone 2 range (about 140 to 158 bpm) is approximate; your zones will be different.</p>
     <p><strong>Sources.</strong></p>
     <p>Helgerud, J., Høydal, K., Wang, E., Karlsen, T., Berg, P., Bjerkaas, M., Simonsen, T., Helgesen, C., Hjorth, N., Bach, R., &amp; Hoff, J. (2007). Aerobic high-intensity intervals improve VO2max more than moderate training. <em>Medicine &amp; Science in Sports &amp; Exercise, 39</em>(4), 665–671. <a href="https://doi.org/10.1249/mss.0b013e3180304570" target="_blank" rel="noopener">https://doi.org/10.1249/mss.0b013e3180304570</a></p>
+    <p>NHS. (2012, October 25). <em>Couch to 5K: Week 1</em> [Audio podcast episode]. In <em>NHS Couch to 5K</em>. NHS Choices. <a href="https://podcasts.apple.com/us/podcast/nhs-couch-to-5k/id394384987" target="_blank" rel="noopener">https://podcasts.apple.com/us/podcast/nhs-couch-to-5k/id394384987</a></p>
     <p>Persinger, R., Foster, C., Gibson, M., Fater, D. C. W., &amp; Porcari, J. P. (2004). Consistency of the talk test for exercise prescription. <em>Medicine &amp; Science in Sports &amp; Exercise, 36</em>(9), 1632–1636.</p>
+    <p>RunRepeat. (2019). <em>133 stats on 5K running races in the US</em>. <a href="https://runrepeat.com/the-us-5k-stats-page" target="_blank" rel="noopener">https://runrepeat.com/the-us-5k-stats-page</a></p>
     <p>Seiler, S. (2010). What is best practice for training intensity and duration distribution in endurance athletes? <em>International Journal of Sports Physiology and Performance, 5</em>(3), 276–291.</p>
     <p>Student project for The Strategic Storyteller, Columbia University (Fall 2026). A concept pitch for New York Road Runners; not affiliated with or endorsed by NYRR.</p>
   </div>
@@ -552,7 +604,7 @@ tagEasy.textContent = 'May 29';
 const pointLabels = (arr, color, dy) => arr.map((v, i) => {
   const c = el('circle', { cx: hrX(i + 1), cy: hrY(v), r: 4.5, fill: color, class: 'fadeable' }, g1);   // dot on the line
   const t = el('text', { x: hrX(i + 1), y: hrY(v) + dy, 'text-anchor': 'middle', class: 'val fadeable', fill: color }, g1);
-  t.textContent = v;                                                                                   // the bpm value
+  t.textContent = v + ' bpm';                                                                         // the bpm value, e.g. "172 bpm"
   return [c, t];
 }).flat();
 const hardPoints = pointLabels(may10, '#ff5a1f', -12);           // labels 12px above each red point
@@ -581,9 +633,21 @@ runs.forEach(r => {
     t.setAttribute('x', paceX(r.day) + 12); t.setAttribute('text-anchor', 'start');
   }
 });
-const raceDot = el('circle', { cx: paceX(213), cy: paceY(8), r: 12, fill: 'none', stroke: '#ffb81c',
-                               'stroke-width': 3, class: 'fadeable pulse' }, g2);        // mystery dot for race day
-const raceQ = el('text', { x: paceX(213), y: paceY(8) + 6, 'text-anchor': 'middle', class: 'label fadeable', fill: '#ffb81c' }, g2);
+// star shape: returns the outline of a 5-point star centered at (cx, cy)
+function starPath(cx, cy, outer, inner) {
+  let d = '';
+  for (let i = 0; i < 10; i++) {                                 // 10 corners: outer and inner points take turns
+    const r = i % 2 ? inner : outer;
+    const a = Math.PI / 5 * i - Math.PI / 2;                     // start pointing straight up
+    d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+}
+const star = el('path', { d: starPath(0, 0, 15, 6.5), fill: '#ffb81c', stroke: '#0b1f3a', 'stroke-width': 1.5,
+                          class: 'fadeable' }, g2);              // gold star = the run the current card talks about
+const raceDot = el('path', { d: starPath(paceX(213), paceY(8), 16, 7), fill: 'none', stroke: '#ffb81c',
+                             'stroke-width': 2.5, class: 'fadeable pulse' }, g2); // star outline for the mystery race day
+const raceQ = el('text', { x: paceX(213), y: paceY(8) + 5, 'text-anchor': 'middle', class: 'label fadeable', fill: '#ffb81c' }, g2);
 raceQ.textContent = '?';                                         // the answer is revealed later on the page
 
 /* ---------- which parts are visible in each state ---------- */
@@ -601,13 +665,9 @@ function setState(s) {
   hardPoints.forEach(e => show(e, !isTimeline));                 // bpm labels follow their line
   easyPoints.forEach(e => show(e, s === 'easy'));
   const active = { timeline: 'may29', oct: 'oct', nov: 'nov' }[s]; // which dot the current (gold) card talks about
-  runs.forEach(r => {
-    const on = r.id === active;
-    dots[r.id].setAttribute('r', on ? 12 : 7);                    // the discussed dot gets bigger
-    dots[r.id].setAttribute('fill', on ? '#ffb81c' : dots[r.id].dataset.base); // and turns gold, like its card
-    dots[r.id].setAttribute('stroke', on ? '#0b1f3a' : 'none');   // with a dark ring so it pops
-    dots[r.id].setAttribute('stroke-width', 2);
-  });
+  const r = runs.find(x => x.id === active);                     // the run being discussed (if any)
+  show(star, !!r);                                               // show the gold star only when a card points at a run
+  if (r) star.setAttribute('transform', `translate(${paceX(r.day)},${paceY(r.pace)})`); // move the star onto that run
   show(raceDot, s === 'race');  show(raceQ, s === 'race');
 }
 
@@ -652,7 +712,9 @@ const sections = {                                              // chapter numbe
   fivek: { num: 4, name: 'Your first 5K',        start: 'fivek' },
 };
 
-// reusable message shown after every "How did it feel?" answer
+// reusable texts Kevin sends after every "How did it feel?" answer
+const PROUD_MSGS = ["Either way, you just finished your first correct run. I'm proud of you. 💪", 'Keep doing this 2 or 3 times a week.', "When you're ready, a running watch shows your effort instead of guessing. Got one?"];
+// (older card version of the same message, kept for reference)
 const PROUD = "<div class='note'>Whatever you felt, you just finished your first <strong>correct</strong> run, and I'm proud of you. Keep doing this two or three times a week. When you're ready to train smarter, a running watch shows your effort instead of guessing.</div>";
 
 // reusable pieces of the running-app screen
@@ -687,24 +749,26 @@ const nodes = {
     text: "<p>You should be able to answer your friend in a full sentence without gasping. If you can't, <strong>slow down</strong>. Don't look at your pace. Pace doesn't matter today.</p>",
     choices: [['I finished my run', 'feel']] },
 
-  /* ---------- Chapter 2: how it felt (plain cards) ---------- */
-  feel: { section: 'feel', title: 'How did it feel?', text: '',
+  /* ---------- Chapter 2: how it felt (a text chat with Kevin) ----------
+     "msgs" = Kevin's text bubbles; the reader's reply is the button they tap. */
+  feel: { section: 'feel', device: 'messages', title: 'How did it feel?',
+    msgs: ['Hey! 👋', 'How did your first run feel?'],
     choices: [['I loved it', 'loved'], ['I hated it', 'hated'], ['Somewhere in between', 'between']] },
 
-  loved: { section: 'feel', title: 'Look at you!',
-    text: "<p>Most people need weeks before running feels good, and you enjoyed it on day one. Hold on to that feeling. The secret to keeping it is simple: keep your runs this easy.</p>" + PROUD,
+  loved: { section: 'feel', device: 'messages', title: 'Look at you!',
+    msgs: ['Look at you! 🙌', 'Most people need weeks before running feels good. You enjoyed it on day one.', 'The secret to keeping it fun: keep your runs this easy.', ...PROUD_MSGS],
     choices: [['I got a watch', 'watch'], ['Not yet', 'keepgoing']] },
 
-  hated: { section: 'feel', title: "That's okay. I hated it too.",
-    text: "<p>Honestly, almost every beginner feels this way, me included. Your legs, lungs, and heart are learning something new, and the first few runs are always the hardest. It gets easier much faster than you think. Give it three more easy runs before you decide.</p>" + PROUD,
+  hated: { section: 'feel', device: 'messages', title: "That's okay. I hated it too.",
+    msgs: ["That's okay. I hated it too. 😅", 'Almost every beginner feels this way. Your legs, lungs, and heart are learning something new.', 'It gets easier faster than you think. Give it three more easy runs before you decide.', ...PROUD_MSGS],
     choices: [['I got a watch', 'watch'], ['Not yet', 'keepgoing']] },
 
-  between: { section: 'feel', title: "That's actually a great sign.",
-    text: "<p>Not hating it means you didn't push too hard, and that's exactly the point. Keep it easy, and running will slowly grow on you.</p>" + PROUD,
+  between: { section: 'feel', device: 'messages', title: "That's actually a great sign.",
+    msgs: ["That's actually a great sign.", "Not hating it means you didn't push too hard. That's the point.", 'Keep it easy, and running will grow on you.', ...PROUD_MSGS],
     choices: [['I got a watch', 'watch'], ['Not yet', 'keepgoing']] },
 
-  keepgoing: { section: 'feel', title: 'No rush.',
-    text: "<p>Keep running easy with the sing test, two or three times a week. Your first goal isn't speed. It's showing up.</p>",
+  keepgoing: { section: 'feel', device: 'messages', title: 'No rush.',
+    msgs: ['No rush.', 'Keep running easy with the sing test, 2 or 3 times a week.', "Your first goal isn't speed. It's showing up. Text me when you get a watch ⌚"],
     choices: [['I got a watch now', 'watch']] },
 
   /* ---------- Chapter 3: running with a watch ---------- */
@@ -754,6 +818,23 @@ function drawPhone(n, buttons) {                                 // running-app 
   return `<div class="device phone"><div class="notch"></div><div class="phone-screen app-screen">
       <div class="app-bar">${n.bar}</div>${n.screen}<div class="a-btns">${buttons}</div></div></div>`;
 }
+function drawMessages(chat, choices) {                          // text chat with Kevin (iMessage-style)
+  const replies = choices.map(([label, next]) => `<button class="q-btn" data-next="${next}">${label}</button>`).join('');
+  return `<div class="device phone"><div class="notch"></div><div class="phone-screen msg-screen">
+      <div class="msg-head"><div class="avatar">K</div><div class="msg-name">Kevin</div></div>
+      <div class="thread">${chat}</div><div class="quick">${replies}</div></div></div>`;
+}
+function chatHistory(firstInSection) {                           // rebuild the whole chat for this chapter
+  let html = '';
+  history.slice(firstInSection).forEach((h, k, arr) => {
+    const isLatest = k === arr.length - 1;                       // only the newest texts animate in
+    if (h.answer) html += `<div class="b out">${h.answer}</div>`; // the reader's reply (blue, right)
+    (nodes[h.id].msgs || []).forEach((m, i) => {                 // Kevin's texts (gray, left)
+      html += `<div class="b in${isLatest ? ' new' : ''}" style="animation-delay:${isLatest ? .35 + i * .55 : 0}s">${m}</div>`;
+    });
+  });
+  return html;
+}
 function drawWatch(n, buttons) {                                 // smartwatch screen
   return `<div class="device watch"><div class="crown"></div><div class="screen">${n.screen}<div class="w-btns">${buttons}</div></div></div>`;
 }
@@ -791,18 +872,27 @@ function render() {
   // build the card: a device with notes beside it, or a plain card
   let body;
   if (device) {
-    const frame = device === 'home' ? drawHome(n) : device === 'phone' ? drawPhone(n, choiceBtns) : drawWatch(n, choiceBtns);
-    const notesTitle = device === 'home' ? '' : `<h3>${n.title}</h3>`;   // the home screen already shows the question
-    const homeTitle = device === 'home' ? `<h3>${n.title}</h3>` : '';
-    body = `<div class="device-wrap">${frame}<div class="device-notes">${trail}${homeTitle}${notesTitle}${n.text}</div></div>`;
+    const frame = device === 'home' ? drawHome(n)
+                : device === 'phone' ? drawPhone(n, choiceBtns)
+                : device === 'messages' ? drawMessages(chatHistory(firstInSection), n.choices || [])
+                : drawWatch(n, choiceBtns);
+    const notes = device === 'messages'
+      ? `<h3>You received a text! How did the run go?</h3><p>Reply with the blue buttons on the phone.</p>`   // the chat itself holds the words
+      : `${trail}<h3>${n.title}</h3>${n.text}`;
+    body = `<div class="device-wrap">${frame}<div class="device-notes">${notes}</div></div>`;
   } else {
     body = `${trail}<h3>${n.title}</h3>${n.text}<div class="choices">${choiceBtns}</div>`;
   }
   flowBox.innerHTML = chapter + banner + body + nav;
 
   // color theme per device, plus a zoom-in animation whenever the device changes
-  flowBox.className = 'flow' + (device ? ' mode-' + device : '') + (device && device !== lastDevice ? ' enter' : '');
+  const onPhone = d => ['home', 'phone', 'messages'].includes(d);  // all three live on the same phone
+  const changed = device && device !== lastDevice;
+  const anim = !changed ? '' : (onPhone(device) && onPhone(lastDevice) ? ' swap' : ' enter'); // slide apps, or zoom a new device
+  flowBox.className = 'flow' + (device ? ' mode-' + device : '') + anim;
   lastDevice = device;
+  const thread = flowBox.querySelector('.thread');               // keep the chat scrolled to the newest message
+  if (thread) { const down = () => thread.scrollTop = thread.scrollHeight; down(); setTimeout(down, 2200); }
 
   // make the buttons work
   flowBox.querySelectorAll('[data-next]').forEach(b => b.onclick = () => {
