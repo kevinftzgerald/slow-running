@@ -77,6 +77,35 @@
     .topbar a { color: #fff; background: var(--hot); padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 15px; }
     @media (max-width: 600px) { .topbar { font-size: 14px; padding: 8px 12px; gap: 8px; } .topbar span, .topbar a { white-space: nowrap; } .topbar a { font-size: 11px; padding: 5px 8px; } } /* smaller bar on phones */
 
+    /* ---------- EXPOSITION: the 2 a.m. data center scene ---------- */
+    .night { background: var(--navy); color: #fff; }
+    .night h2 { color: #fff; }
+    .night-wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 300px; gap: 44px; align-items: center; }
+    .night-photo { margin: 0; }
+    .night-photo img { border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+    .night-photo figcaption { font-size: 13px; color: #aab4c3; margin-top: 10px; }
+    .reason.with-pic { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: center; }   /* meme beside the text, big enough to read */
+    .reason-pic { margin: 0; }
+    .reason-pic img { border-radius: 8px; border: 1px solid var(--line); }
+    .reason-pic figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    @media (max-width: 760px) {                                                   /* phones: photo and meme go below the text */
+      .night-wrap, .reason.with-pic { grid-template-columns: 1fr; }
+      .night-photo { max-width: 320px; }
+    }
+    .clock { font: 800 clamp(64px, 12vw, 120px)/1 "Barlow Condensed", sans-serif; color: var(--gold); margin: 0 0 8px; letter-spacing: .02em; }
+    .big-line { font: 800 clamp(26px, 4vw, 36px)/1.15 "Barlow Condensed", sans-serif; text-transform: uppercase; color: var(--hot); margin-top: 28px; }
+
+    /* ---------- WHY RUNNING SLOW IS HARD: three reason cards ---------- */
+    .reasons { display: grid; gap: 14px; margin: 28px 0; }
+    .reason { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--hot); border-radius: 10px; padding: 16px 18px; }
+    .reason h3 { margin: 0 0 6px; font-size: 24px; text-transform: uppercase; }
+    .reason p { margin: 0; }
+    .callout { font: 800 clamp(30px, 5vw, 46px)/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 0 0 36px; } /* big one-line moments */
+    .callout b, .voice b { color: var(--hot); }
+    .voice { font: 800 clamp(28px, 4.5vw, 42px)/1.15 "Barlow Condensed", sans-serif; color: var(--hot); margin: 18px 0 28px; } /* the voice in my head */
+    .lead { font-size: clamp(20px, 2.4vw, 24px); font-weight: 600; line-height: 1.45; }                                 /* slightly bigger key sentences */
+    .turn { font-weight: 600; border-top: 2px solid var(--line); padding-top: 18px; }   /* the sentence that hands off to the pace chart */
+
     /* ---------- 4. HOOK (Yes / No question) ---------- */
     .hook { text-align: center; }
     .hook h2 { font-size: clamp(34px, 6vw, 56px); }
@@ -113,7 +142,11 @@
     .step[data-color="gold"] .chip::before { content: "★"; color: var(--gold); font-size: 18px; } /* ...matching the star on the chart */
     .step .tip { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }   /* small fun fact inside a card */                                       /* first card starts below the chart */
     .step:last-child { margin-bottom: 40vh; }
-    @media (min-width: 1000px) { .step { margin-left: 6vw; } }                    /* on wide screens, cards sit on the left */
+    @media (min-width: 1000px) {                                                  /* wide screens: cards on the left, chart on the right, never overlapping */
+      .step { margin-left: 4vw; max-width: 360px; }
+      .sticky-chart { justify-items: end; padding-right: 3vw; }
+      .sticky-chart svg { max-width: min(860px, calc(100vw - 4vw - 360px - 6vw)); }
+    }
     @media (max-width: 700px) {                                                   /* phones: chart pinned to the top, cards pass below it */
       .sticky-chart { top: 0; height: 58vh; }
       .sticky-chart svg { max-height: 58vh; }
@@ -123,7 +156,12 @@
 
     /* chart pieces */
     .axis text, .label { font: 13px "Inter", sans-serif; fill: var(--muted); }
-    .val { font: 700 13px "Inter", sans-serif; }                                   /* bpm number above each km point */
+    .val { font: 700 13px "Inter", sans-serif; }
+    .axis-title { font: 700 13px "Inter", sans-serif; fill: var(--ink); }          /* axis titles explain what x and y mean */
+    .label.small { font-size: 11px; }
+    .qmark { font: 800 30px "Barlow Condensed", sans-serif; fill: var(--gold); }
+    .bar { transition: opacity .4s; }
+    .bar.pulsing { animation: pulse 1.2s infinite; }                              /* the mystery race-day bar */                                   /* bpm number above each km point */
     .grid line { stroke: var(--line); }
     .series { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; transition: opacity .6s; }
     .draw { stroke-dasharray: 1000; stroke-dashoffset: 1000; transition: stroke-dashoffset 1.6s ease, opacity .6s; } /* line "draws itself" */
@@ -345,8 +383,8 @@
   </video>
   <div class="hero-text">
     <h1>Out of breath 5 minutes into a run? You're doing it wrong.</h1>
-    <p class="dek">How I went from quitting every run to racing faster than ever, by slowing down.</p>
-    <p class="byline">By Kevin Fitzgerald Senewe · A concept story for New York Road Runners</p>
+    <p class="dek">How I went from hating running to getting upset when I go three days without it.</p>
+    <p class="byline">By Kevin Fitzgerald Senewe · A concept story for New York Road Runners (NYRR)</p>
     <p class="scroll-hint">SCROLL ↓</p>
   </div>
 </header>
@@ -360,73 +398,116 @@
     <button class="btn" onclick="answerHook('no')">No</button>
     <!-- replies start hidden; the script shows the matching one -->
     <p id="reply-yes" class="reply hidden">Good. Then let me save you the two years I wasted doing it wrong.</p>
-    <p id="reply-no" class="reply hidden">Me neither. I hated running. Turns out, I was just doing it wrong.</p>
+    <p id="reply-no" class="reply hidden">Me neither. I hated every second of it. Turns out, I was just doing it wrong.</p>
     <p id="reply-both" class="reply hidden">I learned the hard way, so you don't have to.<br><span class="caption">Keep scrolling ↓</span></p>
   </div>
 </section>
 
-<!-- ================= PART 1: EVERY RUN WAS A RACE ================= -->
+<!-- ================= EXPOSITION: WHO I AM AND WHY I STARTED ================= -->
+<section class="night">
+  <div class="night-wrap">                                       <!-- text on the left, data center photo on the right -->
+  <div class="night-text">
+    <p class="clock">2:00 AM</p>
+    <h2>Enough is enough</h2>
+    <p>I was 24, an engineer on standby at all hours, often inside our clients' data centers.</p>
+    <p>One night, I had been standing for almost six hours in a cold data center. There are no chairs inside. When the work was finally done, I climbed the stairs to the exit, and I was out of breath.</p>
+    <p>Sure, I had been working for hours under a lot of stress. But I knew it was more than that. I had never been proud of my body: zero muscle and no cardio at all.</p>
+    <p class="big-line">That night, I decided: enough is enough. Let's start with cardio.</p>
+  </div>
+  <figure class="night-photo">
+    <img src="images/data-center.jpeg" alt="Kevin working on a laptop while standing inside a client's data center">
+    <figcaption>A night shift inside a client's data center. No chairs, just standing.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<!-- ================= RISING ACTION: EVERY RUN WAS A RACE ================= -->
 <section>
   <div class="col">
     <h2>Every run was a race</h2>
-    <p>In 2022, one kilometer was my limit.</p>
+    <p>So I started running. My first run:</p>
     <div class="shot">
       <img src="images/run-2022-01-15.png" alt="Apple Fitness summary: 1.05 km in 11 minutes 18 seconds">
-      <p class="caption">January 15, 2022: 1.05 km. That was it.</p>
+      <p class="caption">January 15, 2022: 1.05 km. That was all I had.</p>
     </div>
-    <p>I ran. I quit. Repeat. My only rule: <strong>if it wasn't fast, it didn't count.</strong></p>
-    <p>By 2024, I ran the same loop in Depok, Indonesia, and every run looked like this.</p>
+    <p>I was out of breath 500 meters in. My legs hurt by 700. And people run 10 kilometers? 21? Even 42? One thought kept screaming in my head:</p>
+    <p class="voice">"Yeah, this isn't for me."</p>
+    <p>Work was demanding, my legs always hurt, and I saw no progress. So I quit. Then FOMO hit, and I started again. Then I quit again, all because it felt so hard.</p>
+    <p>In 2024, I tried again, this time on a loop in my neighborhood. It was literally right outside my house, so why not? I started running more often, and every run looked like this:</p>
     <figure class="shot">
       <img src="images/depok-route.jpg" alt="Map of a running loop in a housing complex in Depok">
-      <p class="caption">My loop in Depok.</p>
+      <p class="caption">My loop in my neighborhood.</p>
     </figure>
   </div>
 </section>
 
-<!-- ================= SCROLLY CHART (Parts 1 to 3) =================
-     Each .step card has a data-state. When a card reaches the middle of the screen,
-     the script redraws the chart to match that state. -->
+<!-- ================= CHART 1: HEART RATE (rising action and turning point) =================
+     Each .step card has a data-chart and a data-state. When a card reaches the trigger line,
+     the script redraws that chart to match the state. -->
 <div class="scrolly">
   <div class="sticky-chart">
-    <svg id="chart" viewBox="0 0 600 400" role="img" aria-label="Heart rate and pace chart"></svg>
+    <svg id="chart-hr" viewBox="0 0 600 420" role="img" aria-label="Heart Rate (HR) per kilometer on two runs"></svg>
   </div>
   <div class="steps">
-    <div class="step" data-state="hard" data-color="hot"><span class="chip"></span><strong>May 10, 2024.</strong> 5 km. My heart rate climbed from 172 to 185 bpm.</div>
-    <div class="step" data-state="hardMax" data-color="hot"><span class="chip"></span>Average: <strong class="hot">181 bpm</strong>, near my max of 194. Every run was basically a race.</div>
-    <div class="step" data-state="band" data-color="easy"><span class="chip"></span>The green band is <strong class="easy">zone 2</strong>, where easy runs belong. For me, about 140 to 158 bpm. I never came close.</div>
-    <div class="step" data-state="easy" data-color="easy"><span class="chip"></span>Reels and YouTube kept saying: <em>slow down.</em> On <strong>May 29, 2024</strong>, I tried zone 2. My heart rate stayed at 141 to 147 bpm.</div>
-    <div class="step" data-state="timeline" data-color="gold"><span class="chip"></span>The cost? My pace. Higher means slower. The star marks that first zone 2 run: <strong>11′17″/km</strong>.</div>
-    <div class="step" data-state="oct" data-color="gold"><span class="chip"></span><strong>October 20:</strong> my first 15 km, all in zone 2, at <strong>10′50″/km</strong>.</div>
-    <div class="step" data-state="nov" data-color="gold"><span class="chip"></span><strong>November 24:</strong> 12 km at <strong>9′56″/km</strong>, heart rate still just 145 bpm. My easy pace was speeding up on its own.</div>
-    <div class="step" data-state="race" data-color="gold"><span class="chip"></span>Then came race day.</div>
+    <div class="step" data-chart="hr" data-state="hard" data-color="hot"><span class="chip"></span><strong>May 10, 2024.</strong> A normal 5 km run around my loop. My heart rate started at 172 bpm and kept climbing to 185.</div>
+    <div class="step" data-chart="hr" data-state="hardMax" data-color="hot"><span class="chip"></span>Average: <strong class="hot">181 bpm</strong>, close to my maximum of 194 bpm. That wasn't a jog. It was a race, and every run looked like this. No wonder my legs always hurt.</div>
+    <div class="step" data-chart="hr" data-state="band" data-color="easy"><span class="chip"></span>That year, I finally did my research and learned about <strong class="easy">zone 2</strong>: running easy, at a low heart rate, for most of your training. Elite endurance athletes do about 80% of their training sessions at low intensity (Seiler, 2010, p. 276). My zone 2 is the green band, about 140 to 158 bpm. I had never come close.</div>
+    <div class="step" data-chart="hr" data-state="easy" data-color="easy"><span class="chip"></span>So I changed one rule: <strong>I stopped running for time.</strong> I hid my pace and set my watch to beep every time my heart rate left zone 2. On <strong>May 29, 2024</strong>, I ran my first zone 2 run. My heart rate stayed between 141 and 147 bpm the whole way.</div>
   </div>
 </div>
 
-<!-- ================= PART 2: THE HUMBLING RUN ================= -->
+<!-- ================= WHY RUNNING SLOW IS HARD (the counterintuitive part) ================= -->
 <section>
   <div class="col">
-    <h2>The humbling run</h2>
-    <p>Eight days before my first zone 2 run, I ran 5 km at 7′16″/km. Then this:</p>
+    <p class="callout">But honestly, it was <b>harder</b> than before. Why?</p>
+    <p class="lead">Because it barely felt like running. It felt like walking.</p>
+    <p>Eight days before that first zone 2 run, I ran 5 km at 7′16″/km. On May 29:</p>
     <div class="bignums">
       <div class="bignum hot">7′16″<small>/km · May 21 · 176 bpm</small></div>
       <div class="arrow">→</div>
       <div class="bignum easy">11′17″<small>/km · May 29 · 144 bpm</small></div>
     </div>
-    <p>Four minutes slower per kilometer. It felt like a mistake. It wasn't.</p>
+    <p class="lead">Four minutes slower per kilometer. It didn't hurt physically. It hurt mentally.</p>
+    <div class="reasons">
+      <div class="reason"><h3>1. My ego</h3><p>This is the number one reason, for me and for most people. We all want to be the best at everything, and in running, that means being the fastest. So consciously slowing down feels like admitting you're a failure, when in reality, you're doing exactly the right thing.</p></div>
+      <div class="reason with-pic"><div><h3>2. Getting passed</h3><p>Running slow means getting passed by everyone, and I mean <b>everyone</b>: runners my parents' age, kids, and people who don't look like runners at all. It's brutal when you're fighting for your life and a parent pushing a stroller, or someone in a costume, cruises right past you.</p></div>
+        <figure class="reason-pic">
+          <img src="images/meme-getting-passed.jpg" alt="Comic: a runner gets passed by an older man, a dinosaur costume, a stroller, a juggler, and more">
+          <figcaption>Every runner knows this feeling. (Meme: Running State)</figcaption>
+        </figure></div>
+      <div class="reason"><h3>3. School taught me wrong</h3><p>From elementary to high school, PE meant running laps around the school, as fast as we could. Nobody taught us about endurance, heart rate, pace, or form. So I grew up believing that running meant sprinting.</p></div>
+    </div>
+    <p>Slow felt like failing. But the research says the opposite.</p>
     <div class="facts">
       <div class="fact"><b>60 sec</b><p>Week 1 of the NHS Couch to 5K plan: run 60 seconds, walk 90. <strong class="key">New runners are supposed to walk more than they run.</strong></p><cite>NHS (2012)</cite></div>
       <div class="fact"><b>7′48″</b><p>Average pace per km of a US 5K race finisher, running all-out (39:02 for 5 km). <strong class="key">An easy run should be slower than that.</strong></p><cite>RunRepeat (2019)</cite></div>
-      <div class="fact"><b>80%</b><p>Share of training that elite endurance athletes do at low intensity. <strong class="key">Even the best go slow most of the time.</strong></p><cite>Seiler (2010)</cite></div>
+      <div class="fact"><b>+11.7%</b><p>In a study of well-trained endurance athletes, the group that trained mostly easy, with a little hard work, improved its aerobic fitness (VO2peak) the most. <strong class="key">Mostly easy beats mostly hard.</strong></p><cite>Stöggl &amp; Sperlich (2014)</cite></div>
     </div>
-    <p>I still rebelled, sneaking in fast runs. I wasn't disciplined either: 3 runs in September, 9 in October. But the easy runs added up.</p>
+    <p>Still, I <b>rebelled</b>. I kept sneaking in fast runs, and I wasn't disciplined either: only 3 runs in September and 9 in October, with a race coming up in November.</p>
+    <p class="lead">It didn't look good for race day.</p>
+    <p class="turn">But here's what I didn't see. My watch only showed my heart rate, so for six months I barely looked at my pace. Strava kept recording it anyway. This is what my pace was doing behind my back.</p>
   </div>
 </section>
 
-<!-- ================= PART 3: SINGAPORE (CLIMAX) ================= -->
+<!-- ================= CHART 2: PACE PER RUN (rising action toward the climax) ================= -->
+<div class="scrolly">
+  <div class="sticky-chart">
+    <svg id="chart-pace" viewBox="0 0 600 420" role="img" aria-label="Pace of each run from May to November 2024"></svg>
+  </div>
+  <div class="steps">
+    <div class="step" data-chart="pace" data-state="all" data-color="easy"><span class="chip"></span>Each bar is one run's pace, in minutes per kilometer. <strong>Taller means slower.</strong> Orange bars are my old "race" runs. Green bars are zone 2.</div>
+    <div class="step" data-chart="pace" data-state="may29" data-color="gold"><span class="chip"></span><strong>May 29:</strong> 11′17″ per km. My slowest run ever, and it was supposed to be.</div>
+    <div class="step" data-chart="pace" data-state="oct" data-color="gold"><span class="chip"></span><strong>October 20:</strong> my first-ever 15 km, all in zone 2, at 10′50″ per km. Three times the distance, and already a little faster.</div>
+    <div class="step" data-chart="pace" data-state="nov" data-color="gold"><span class="chip"></span><strong>November 24</strong>, six days before race day: 12 km at 9′56″ per km, with my heart rate at just 145 bpm. My easy pace was getting faster on its own.</div>
+    <div class="step" data-chart="pace" data-state="race" data-color="gold"><span class="chip"></span>Then came race day.</div>
+  </div>
+</div>
+
+<!-- ================= CLIMAX: SINGAPORE ================= -->
 <section>
   <div class="col">
     <h2>Singapore</h2>
-    <p>A friend told me to sign up for a race. I'd never been to Singapore. Why not there?</p>
+    <p>A friend told me to sign up for a race in Singapore. I'd never been there, so why not?</p>
   </div>
   <div class="wide photo-pair">
     <img src="images/sg-bib-mirror.jpg" alt="Mirror photo wearing a race bib">
@@ -434,15 +515,18 @@
   </div>
   <div class="col">
     <p class="caption">My first race bib, and the start line of the 2024 Singapore Marathon.</p>
-    <p>At the start village, thousands of runners. Suddenly, this wasn't my loop in Depok anymore.</p>
+    <p>At the start village: thousands of runners. Suddenly, this wasn't my neighborhood loop anymore.</p>
   </div>
   <div class="wide photo-pair">
     <video autoplay muted loop playsinline poster="images/race-path-poster.jpg"><source src="videos/race-path.mp4" type="video/mp4"></video>
     <video autoplay muted loop playsinline poster="images/race-road-poster.jpg"><source src="videos/race-road.mp4" type="video/mp4"></video>
   </div>
   <div class="col">
-    <p>Strangers cheered. A runner fist-bumped me for matching his pace. In training, I suffered alone. Here, we ran together.</p>
-    <p>Then I crossed the finish line and checked my watch.</p>
+    <p>Along the course, strangers cheered for me. All I could think was: <em>Why are they doing this? It's so early in the morning. Why are they cheering for me?</em></p>
+    <p>Then, halfway through, a runner fist-bumped me for matching his pace. <b>This was new.</b> Wasn't this supposed to be a race? Where was the competition?</p>
+    <p>In training, I was used to suffering alone, constantly doubting myself. Here, it felt like</p>
+    <p class="callout"><b>everyone wanted me to succeed.</b></p>
+    <p>Then I crossed the finish line.</p>
 
     <!-- TIME REVEAL: the result stays hidden until the reader taps the button -->
     <div class="reveal-box">
@@ -462,24 +546,23 @@
       <div class="arrow">→</div>
       <div class="bignum gold">6′31″<small>/km · November 2024 · race day</small></div>
     </div>
-    <p>Wait. I did that? Same guy. I had to slow down to get faster.</p>
-    <p class="funfact"><strong>Fun fact:</strong> the average US man in his 20s finishes a 5K in 33:19 (RunRepeat, 2019). After six months of "slow" running, I beat it in my first race.</p>
+    <p>Wait. I did that? Same guy. <b>I had to slow down to get faster.</b></p>
     <div class="shot">
       <img src="images/run-2024-11-30-strava.png" alt="Strava activity: Singapore Marathon 2024, fastest 5K ever">
-      <p class="caption">Strava called it my fastest 5K ever.</p>
+      <p class="caption">It was my fastest 5K ever.</p>
     </div>
-    <p>That surprise is why I fell in love with running. Not the medal, but finding out I could do more than I thought.</p>
+    <p>That surprise is why I fell in love with running. Not the medal, but finding out <b>I could do more than I thought.</b></p>
   </div>
   <figure class="wide" style="max-width:560px">
     <img src="images/nyc-marathon.jpg" alt="Kevin running the 2026 TCS New York City Marathon">
-    <p class="caption">Two years later, slow running carried me through the 2026 TCS New York City Marathon.</p>
+    <p class="caption">Two years later, after countless slow kilometers, I ran the 2026 TCS New York City Marathon. <b>Same guy. I just didn't quit.</b></p>
   </figure>
 </section>
 
 <!-- ================= YOUR TURN: INTERACTIVE FLOWCHART ================= -->
 <section id="your-turn">
   <div class="col">
-    <h2>Your turn. Let's run correctly.</h2>
+    <h2>Your turn. Let's run the right way.</h2>
     <p>Tap your answers, and I'll guide you step by step.</p>
     <!-- the script fills this box with one question at a time -->
     <div class="flow" id="flow"></div>
@@ -498,7 +581,7 @@
       <h2>You'd be surprised what your body can do.</h2>
       <p class="lead">In 2022, one kilometer was my limit. I also never thought I'd attend an Ivy League school.</p>
       <p class="big">But here I am.</p>
-      <p>At Columbia University, with a marathon medal of my own. Neither happened overnight. Both started with one slow, uncomfortable first step.</p>
+      <p>At Columbia University, with a marathon medal of my own. Neither happened overnight. Both started with one slow, uncomfortable first step, and the hardest part was starting and staying committed. It always seems impossible until it's done.</p>
       <div class="cta">
         <a class="btn primary" href="https://www.nyrr.org/openrun" target="_blank" rel="noopener">Find a free NYRR Open Run</a>
         <a class="btn" href="https://www.nyrr.org/races-and-events" target="_blank" rel="noopener">Sign up for your first 5K</a>
@@ -517,6 +600,7 @@
     <p>NHS. (2012, October 25). <em>Couch to 5K: Week 1</em> [Audio podcast episode]. In <em>NHS Couch to 5K</em>. NHS Choices. <a href="https://podcasts.apple.com/us/podcast/nhs-couch-to-5k/id394384987" target="_blank" rel="noopener">https://podcasts.apple.com/us/podcast/nhs-couch-to-5k/id394384987</a></p>
     <p>Persinger, R., Foster, C., Gibson, M., Fater, D. C. W., &amp; Porcari, J. P. (2004). Consistency of the talk test for exercise prescription. <em>Medicine &amp; Science in Sports &amp; Exercise, 36</em>(9), 1632–1636.</p>
     <p>RunRepeat. (2019). <em>133 stats on 5K running races in the US</em>. <a href="https://runrepeat.com/the-us-5k-stats-page" target="_blank" rel="noopener">https://runrepeat.com/the-us-5k-stats-page</a></p>
+    <p>Stöggl, T., &amp; Sperlich, B. (2014). Polarized training has greater impact on key endurance variables than threshold, high intensity, or high volume training. <em>Frontiers in Physiology, 5</em>, Article 33. <a href="https://doi.org/10.3389/fphys.2014.00033" target="_blank" rel="noopener">https://doi.org/10.3389/fphys.2014.00033</a></p>
     <p>Seiler, S. (2010). What is best practice for training intensity and duration distribution in endurance athletes? <em>International Journal of Sports Physiology and Performance, 5</em>(3), 276–291.</p>
     <p>Student project for The Strategic Storyteller, Columbia University (Fall 2026). A concept pitch for New York Road Runners; not affiliated with or endorsed by NYRR.</p>
   </div>
@@ -540,101 +624,30 @@ const may10 = [172, 181, 180, 184, 185];   // heart rate per km, May 10, 2024 (f
 const may29 = [141, 144, 143, 145, 147];   // heart rate per km, May 29, 2024 (first zone 2 run)
 const zone2 = [140, 158];                  // my approximate zone 2 range in bpm
 const maxHR = 194;                         // my maximum heart rate
-// pace timeline: day = days after May 1, 2024; pace = minutes per km as a decimal (7′01″ = 7.02)
-const runs = [
-  { id: 'may10', day: 9,   pace: 7.02,  hr: 181, label: 'May 10 · 7′01″/km' },
-  { id: 'may21', day: 20,  pace: 7.27,  hr: 176, label: 'May 21 · 7′16″/km' },
-  { id: 'may29', day: 28,  pace: 11.28, hr: 144, label: 'May 29 · 11′17″/km' },
-  { id: 'oct',   day: 172, pace: 10.83, hr: 156, label: 'Oct 20 · 10′50″/km' },
-  { id: 'nov',   day: 207, pace: 9.93,  hr: 145, label: 'Nov 24 · 9′56″/km' },
+// pace per run: pace = minutes per km as a decimal (7′01″ = 7.02); type decides the bar color
+const paceRuns = [
+  { id: 'may10', date: 'May 10', km: '5 km',    pace: 7.02,  label: '7′01″',  type: 'hard' },
+  { id: 'may21', date: 'May 21', km: '5 km',    pace: 7.27,  label: '7′16″',  type: 'hard' },
+  { id: 'may29', date: 'May 29', km: '5 km',    pace: 11.28, label: '11′17″', type: 'easy' },
+  { id: 'oct',   date: 'Oct 20', km: '15.4 km', pace: 10.83, label: '10′50″', type: 'easy' },
+  { id: 'nov',   date: 'Nov 24', km: '12 km',   pace: 9.93,  label: '9′56″',  type: 'easy' },
+  { id: 'race',  date: 'Nov 30', km: '5 km',    pace: 8,     label: '?',      type: 'race' }, // revealed later on the page
 ];
+const C = { hard: '#ff5a1f', easy: '#12a37a', gold: '#ffb81c', navy: '#0b1f3a', grid: '#dde3ea', muted: '#5b6676' };
 
 /* =============================================================
-   PART C. DRAWING THE CHART
-   The SVG is 600 wide x 400 tall. These helpers turn data into positions.
+   PART C. DRAWING THE TWO CHARTS
+   Both SVGs are 600 wide x 420 tall. Small helpers turn data into shapes.
    ============================================================= */
-const svg = document.getElementById('chart');                    // the empty <svg> in the page
 const NS = 'http://www.w3.org/2000/svg';                         // required "namespace" for creating SVG elements
-
-function el(tag, attrs, parent) {                                // small helper: create an SVG element
-  const e = document.createElementNS(NS, tag);                   // make the element (line, circle, text, ...)
+function el(parent, tag, attrs, text) {                          // create an SVG element inside "parent"
+  const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);            // copy each attribute onto it
-  (parent || svg).appendChild(e);                                // add it to the chart (or to a group)
-  return e;                                                      // give it back so we can change it later
+  if (text !== undefined) e.textContent = text;                  // optional text (for <text> elements)
+  parent.appendChild(e);
+  return e;
 }
-
-// --- scales: convert data values into x/y positions on the chart ---
-const hrX = km => 70 + (km - 1) * 120;                           // km 1..5  -> x 70..550
-const hrY = bpm => 360 - (bpm - 120) * 4;                        // 120..200 bpm -> y 360..40 (higher bpm = higher up)
-const paceX = day => 70 + day * 480 / 220;                       // May 1..Dec 7 -> x 70..550
-const paceY = p => 360 - (p - 6) * (320 / 7);                    // pace 6..13 min/km -> y 360..40
-// NOTE: slower paces are bigger numbers, so they sit HIGHER on this chart (the chart title says so).
-
-// ---------- Chart 1: heart rate per km ----------
-const g1 = el('g', {});                                          // group holding the whole heart-rate chart
-
-const band = el('rect', { x: 70, y: hrY(zone2[1]), width: 480, height: hrY(zone2[0]) - hrY(zone2[1]),
-                          fill: '#12a37a', 'fill-opacity': .15, class: 'fadeable' }, g1); // zone 2 shaded band (fill-opacity keeps it light)
-const bandLabel = el('text', { x: 78, y: hrY(zone2[0]) - 8, class: 'label fadeable', fill: '#12a37a' }, g1); // label sits inside the band, bottom-left
-bandLabel.textContent = 'Zone 2';                                // label next to the band
-
-for (let b = 120; b <= 200; b += 20) {                           // horizontal grid lines every 20 bpm
-  el('line', { x1: 70, x2: 550, y1: hrY(b), y2: hrY(b), stroke: '#dde3ea' }, g1);
-  el('text', { x: 60, y: hrY(b) + 4, 'text-anchor': 'end', class: 'label' }, g1).textContent = b;
-}
-for (let k = 1; k <= 5; k++) {                                   // x-axis labels: km 1 to 5
-  el('text', { x: hrX(k), y: 385, 'text-anchor': 'middle', class: 'label' }, g1).textContent = 'km ' + k;
-}
-el('text', { x: 70, y: 22, class: 'label' }, g1).textContent = 'Heart rate (bpm) per kilometer';
-
-const maxLine = el('line', { x1: 70, x2: 550, y1: hrY(maxHR), y2: hrY(maxHR), stroke: '#ff5a1f',
-                             'stroke-dasharray': '6 6', class: 'fadeable' }, g1);       // dotted line at max heart rate
-const maxLabel = el('text', { x: 550, y: hrY(maxHR) - 8, 'text-anchor': 'end', class: 'label fadeable', fill: '#ff5a1f' }, g1);
-maxLabel.textContent = 'My max: 194';
-
-const toPath = arr => arr.map((v, i) => (i ? 'L' : 'M') + hrX(i + 1) + ',' + hrY(v)).join(' '); // data -> SVG path text
-const lineHard = el('path', { d: toPath(may10), stroke: '#ff5a1f', class: 'series draw' }, g1); // red line, May 10
-const lineEasy = el('path', { d: toPath(may29), stroke: '#12a37a', class: 'series draw' }, g1); // teal line, May 29
-const tagHard = el('text', { x: hrX(5) + 8, y: hrY(185) + 4, class: 'label fadeable', fill: '#ff5a1f' }, g1);
-tagHard.textContent = 'May 10';
-const tagEasy = el('text', { x: hrX(5) + 8, y: hrY(147) + 4, class: 'label fadeable', fill: '#12a37a' }, g1);
-tagEasy.textContent = 'May 29';
-
-// bpm number + small dot at every kilometer (red labels above the red line, teal labels below the teal line)
-const pointLabels = (arr, color, dy) => arr.map((v, i) => {
-  const c = el('circle', { cx: hrX(i + 1), cy: hrY(v), r: 4.5, fill: color, class: 'fadeable' }, g1);   // dot on the line
-  const t = el('text', { x: hrX(i + 1), y: hrY(v) + dy, 'text-anchor': 'middle', class: 'val fadeable', fill: color }, g1);
-  t.textContent = v + ' bpm';                                                                         // the bpm value, e.g. "172 bpm"
-  return [c, t];
-}).flat();
-const hardPoints = pointLabels(may10, '#ff5a1f', -12);           // labels 12px above each red point
-const easyPoints = pointLabels(may29, '#12a37a', 22);            // labels 22px below each teal point
-
-// ---------- Chart 2: pace over time ----------
-const g2 = el('g', { class: 'fadeable' });                       // group holding the pace timeline (starts hidden)
-for (let p = 6; p <= 13; p += 1) {                               // grid line every minute of pace
-  el('line', { x1: 70, x2: 550, y1: paceY(p), y2: paceY(p), stroke: '#dde3ea' }, g2);
-  el('text', { x: 60, y: paceY(p) + 4, 'text-anchor': 'end', class: 'label' }, g2).textContent = p + '′00″';
-}
-[['May', 0], ['Jul', 61], ['Sep', 123], ['Nov', 184]].forEach(([m, d]) => {   // month labels on the x-axis
-  el('text', { x: paceX(d), y: 385, 'text-anchor': 'middle', class: 'label' }, g2).textContent = m;
-});
-el('text', { x: 70, y: 22, class: 'label' }, g2).textContent = 'Pace (min/km) · higher = slower';
-
-const dots = {};                                                 // remember each dot so we can highlight it
-runs.forEach(r => {
-  const color = r.hr > 160 ? '#ff5a1f' : '#12a37a';              // red if it was a "hard" run, teal if easy
-  dots[r.id] = el('circle', { cx: paceX(r.day), cy: paceY(r.pace), r: 7, fill: color, class: 'dot' }, g2);
-  dots[r.id].dataset.base = color;                               // remember its normal color
-  const t = el('text', { x: paceX(r.day), y: paceY(r.pace) - 14, 'text-anchor': 'middle', class: 'label' }, g2);
-  t.textContent = r.label;                                       // date and pace above each dot
-  if (r.id === 'may10') t.setAttribute('y', paceY(r.pace) + 28);  // May 10 label goes below its dot
-  if (r.id === 'may21') {                                         // May 21 label goes up and to the right
-    t.setAttribute('x', paceX(r.day) + 12); t.setAttribute('text-anchor', 'start');
-  }
-});
-// star shape: returns the outline of a 5-point star centered at (cx, cy)
-function starPath(cx, cy, outer, inner) {
+function starPath(cx, cy, outer, inner) {                        // outline of a 5-point star centered at (cx, cy)
   let d = '';
   for (let i = 0; i < 10; i++) {                                 // 10 corners: outer and inner points take turns
     const r = i % 2 ? inner : outer;
@@ -643,45 +656,124 @@ function starPath(cx, cy, outer, inner) {
   }
   return d + 'Z';
 }
-const star = el('path', { d: starPath(0, 0, 15, 6.5), fill: '#ffb81c', stroke: '#0b1f3a', 'stroke-width': 1.5,
-                          class: 'fadeable' }, g2);              // gold star = the run the current card talks about
-const raceDot = el('path', { d: starPath(paceX(213), paceY(8), 16, 7), fill: 'none', stroke: '#ffb81c',
-                             'stroke-width': 2.5, class: 'fadeable pulse' }, g2); // star outline for the mystery race day
-const raceQ = el('text', { x: paceX(213), y: paceY(8) + 5, 'text-anchor': 'middle', class: 'label fadeable', fill: '#ffb81c' }, g2);
-raceQ.textContent = '?';                                         // the answer is revealed later on the page
+const show = (node, on) => node.classList.toggle('on', on);      // fade a part in or out
 
-/* ---------- which parts are visible in each state ---------- */
-function setState(s) {
-  const show = (node, on) => node.classList.toggle('on', on);    // turn a fadeable/draw part on or off
-  const isTimeline = ['timeline', 'oct', 'nov', 'race'].includes(s);
-  g1.style.opacity = isTimeline ? 0 : 1;                         // hide chart 1 when the timeline is showing
-  g1.style.transition = 'opacity .6s';
-  show(g2, isTimeline);                                          // show chart 2 only in timeline states
-  show(lineHard, !isTimeline);                                   // red line is visible in every chart-1 state
-  show(tagHard, !isTimeline);
-  show(maxLine, s === 'hardMax');  show(maxLabel, s === 'hardMax');
-  show(band, ['band', 'easy'].includes(s));  show(bandLabel, ['band', 'easy'].includes(s));
-  show(lineEasy, s === 'easy');  show(tagEasy, s === 'easy');
-  hardPoints.forEach(e => show(e, !isTimeline));                 // bpm labels follow their line
+/* ---------- CHART 1: heart rate per kilometer ---------- */
+const hr = document.getElementById('chart-hr');
+const hrX = km => 110 + (km - 1) * 105;                          // km 1..5   -> x 110..530
+const hrY = bpm => 340 - (bpm - 130) * (290 / 70);               // 130..200 bpm -> y 340..50 (higher bpm = higher up)
+
+// axes: grid lines, tick labels, and axis titles
+for (let b = 140; b <= 200; b += 20) {
+  el(hr, 'line', { x1: 90, x2: 550, y1: hrY(b), y2: hrY(b), stroke: C.grid });
+  el(hr, 'text', { x: 82, y: hrY(b) + 4, 'text-anchor': 'end', class: 'label' }, b);
+}
+for (let k = 1; k <= 5; k++) el(hr, 'text', { x: hrX(k), y: 362, 'text-anchor': 'middle', class: 'label' }, k);
+el(hr, 'text', { x: 320, y: 394, 'text-anchor': 'middle', class: 'axis-title' }, 'Kilometer of the run');
+el(hr, 'text', { x: 24, y: 195, 'text-anchor': 'middle', class: 'axis-title', transform: 'rotate(-90 24 195)' }, 'Heart rate (bpm)');
+
+// zone 2 band and its label (inside the band, top-right)
+const band = el(hr, 'rect', { x: 90, y: hrY(zone2[1]), width: 460, height: hrY(zone2[0]) - hrY(zone2[1]),
+                              fill: C.easy, 'fill-opacity': .15, class: 'fadeable' });
+const bandLabel = el(hr, 'text', { x: 544, y: hrY(zone2[1]) + 16, 'text-anchor': 'end', class: 'label fadeable', fill: C.easy },
+                     'Zone 2: 140 to 158 bpm');
+
+// max heart rate line, labeled on the left so it never touches the 185 bpm label on the right
+const maxLine = el(hr, 'line', { x1: 90, x2: 550, y1: hrY(maxHR), y2: hrY(maxHR), stroke: C.hard, 'stroke-dasharray': '6 6', class: 'fadeable' });
+const maxLabel = el(hr, 'text', { x: 96, y: hrY(maxHR) - 8, class: 'label fadeable', fill: C.hard }, 'My max: 194 bpm');
+
+// the two lines, each with a dot and a "### bpm" label at every kilometer
+const toPath = arr => arr.map((v, i) => (i ? 'L' : 'M') + hrX(i + 1) + ',' + hrY(v)).join(' ');
+const lineHard = el(hr, 'path', { d: toPath(may10), stroke: C.hard, class: 'series draw' });
+const lineEasy = el(hr, 'path', { d: toPath(may29), stroke: C.easy, class: 'series draw' });
+const pointLabels = (arr, color, dy) => arr.map((v, i) => [
+  el(hr, 'circle', { cx: hrX(i + 1), cy: hrY(v), r: 4.5, fill: color, class: 'fadeable' }),
+  el(hr, 'text', { x: hrX(i + 1), y: hrY(v) + dy, 'text-anchor': 'middle', class: 'val fadeable', fill: color }, v + ' bpm'),
+]).flat();
+const hardPoints = pointLabels(may10, C.hard, -12);              // labels above the orange line
+const easyPoints = pointLabels(may29, C.easy, 22);               // labels below the green line
+
+// legend at the top (replaces the old end-of-line tags that collided with the labels)
+const legHard = el(hr, 'g', { class: 'fadeable' });
+el(legHard, 'rect', { x: 90, y: 14, width: 18, height: 4, fill: C.hard });
+el(legHard, 'text', { x: 114, y: 21, class: 'label' }, 'May 10: every run a race');
+const legEasy = el(hr, 'g', { class: 'fadeable' });
+el(legEasy, 'rect', { x: 330, y: 14, width: 18, height: 4, fill: C.easy });
+el(legEasy, 'text', { x: 354, y: 21, class: 'label' }, 'May 29: first zone 2 run');
+
+function setHR(s) {                                              // which parts of chart 1 show in each state
+  show(lineHard, true); show(legHard, true);
+  hardPoints.forEach(e => show(e, true));
+  show(maxLine, s === 'hardMax'); show(maxLabel, s === 'hardMax');
+  const bandOn = ['band', 'easy'].includes(s);
+  show(band, bandOn); show(bandLabel, bandOn);
+  show(lineEasy, s === 'easy'); show(legEasy, s === 'easy');
   easyPoints.forEach(e => show(e, s === 'easy'));
-  const active = { timeline: 'may29', oct: 'oct', nov: 'nov' }[s]; // which dot the current (gold) card talks about
-  const r = runs.find(x => x.id === active);                     // the run being discussed (if any)
-  show(star, !!r);                                               // show the gold star only when a card points at a run
-  if (r) star.setAttribute('transform', `translate(${paceX(r.day)},${paceY(r.pace)})`); // move the star onto that run
-  show(raceDot, s === 'race');  show(raceQ, s === 'race');
+}
+
+/* ---------- CHART 2: pace of each run (bars) ---------- */
+const pc = document.getElementById('chart-pace');
+const slot = 450 / paceRuns.length;                              // horizontal space per bar
+const barX = i => 100 + slot * i + slot / 2;                     // center of bar i
+const barY = v => 330 - v * (270 / 12);                          // 0..12 min/km -> y 330..60 (taller = slower)
+
+for (let v = 0; v <= 12; v += 2) {                               // grid line every 2 minutes
+  el(pc, 'line', { x1: 90, x2: 550, y1: barY(v), y2: barY(v), stroke: C.grid });
+  el(pc, 'text', { x: 82, y: barY(v) + 4, 'text-anchor': 'end', class: 'label' }, v + '′');
+}
+el(pc, 'text', { x: 24, y: 195, 'text-anchor': 'middle', class: 'axis-title', transform: 'rotate(-90 24 195)' }, 'Minutes per km (taller = slower)');
+el(pc, 'text', { x: 325, y: 404, 'text-anchor': 'middle', class: 'axis-title' }, 'Each run, May to November 2024');
+
+// legend
+[['Hard "race" run', C.hard, 90], ['Zone 2 run', C.easy, 250], ['Race day', C.gold, 380]].forEach(([t, c, x]) => {
+  el(pc, 'rect', { x, y: 12, width: 12, height: 12, rx: 2, fill: c });
+  el(pc, 'text', { x: x + 18, y: 22, class: 'label' }, t);
+});
+
+const bars = {};                                                 // remember each bar group so it can be highlighted
+paceRuns.forEach((r, i) => {
+  const g = el(pc, 'g', { class: 'bar' });
+  const x = barX(i) - 20, y = barY(r.pace), h = 330 - y;
+  if (r.type === 'race') {                                       // mystery bar: dashed gold outline with a "?"
+    el(g, 'rect', { x, y, width: 40, height: h, rx: 4, fill: 'none', stroke: C.gold, 'stroke-width': 2.5, 'stroke-dasharray': '6 5' });
+    el(g, 'text', { x: barX(i), y: y + h / 2 + 8, 'text-anchor': 'middle', class: 'qmark' }, '?');
+  } else {
+    el(g, 'rect', { x, y, width: 40, height: h, rx: 4, fill: r.type === 'hard' ? C.hard : C.easy });
+    el(g, 'text', { x: barX(i), y: y - 8, 'text-anchor': 'middle', class: 'val', fill: C.navy }, r.label); // pace above the bar
+  }
+  el(g, 'text', { x: barX(i), y: 350, 'text-anchor': 'middle', class: 'label' }, r.date);   // date under the bar
+  el(g, 'text', { x: barX(i), y: 366, 'text-anchor': 'middle', class: 'label small' }, r.km); // distance under the date
+  bars[r.id] = { g, top: y };
+});
+const star = el(pc, 'path', { d: starPath(0, 0, 13, 5.5), fill: C.gold, stroke: C.navy, 'stroke-width': 1.5, class: 'fadeable' });
+
+function setPace(s) {                                            // highlight the bar the current card talks about
+  const target = bars[s];
+  Object.entries(bars).forEach(([id, b]) => {
+    const dim = target && id !== s;                              // fade the other bars so the focus is clear
+    b.g.style.opacity = dim ? .35 : 1;
+    b.g.classList.toggle('pulsing', s === 'race' && id === 'race'); // the mystery bar pulses on race day
+  });
+  show(star, !!target && s !== 'race');
+  if (target && s !== 'race') {                                  // star sits above the pace label, never on top of it
+    const i = paceRuns.findIndex(r => r.id === s);
+    star.setAttribute('transform', `translate(${barX(i)},${target.top - 34})`);
+  }
 }
 
 /* ---------- watch the step cards while the reader scrolls ---------- */
 const observer = new IntersectionObserver(entries => {
   entries.forEach(e => {
     if (!e.isIntersecting) return;
-    document.querySelectorAll('.step').forEach(st => st.classList.remove('active')); // un-highlight all cards
-    e.target.classList.add('active');                            // highlight the card driving the chart
-    setState(e.target.dataset.state);                            // and redraw the chart to match it
+    const card = e.target;
+    document.querySelectorAll(`.step[data-chart="${card.dataset.chart}"]`).forEach(st => st.classList.remove('active'));
+    card.classList.add('active');                                // highlight the card driving the chart
+    (card.dataset.chart === 'hr' ? setHR : setPace)(card.dataset.state); // redraw the matching chart
   });
-}, { rootMargin: '-65% 0px -35% 0px' });                         // trigger line sits 65% down the screen, so cards change the chart before covering it
+}, { rootMargin: '-65% 0px -35% 0px' });                         // trigger line sits 65% down the screen
 document.querySelectorAll('.step').forEach(s => observer.observe(s));
-setState('hard');                                                // starting state before any scrolling
+setHR('hard');                                                   // starting states before any scrolling
+setPace('all');
 
 /* =============================================================
    PART D. TIME REVEAL
@@ -731,7 +823,7 @@ const nodes = {
 
   nowatch: { section: 'first', device: 'phone', title: 'No problem. Download Strava.',
     bar: 'Record', screen: MAP + stats('00:00', '0.00', '–'),
-    text: "<p>It's free. It uses your phone's GPS to record your distance and time, so you can look back on how far you've come. Press record, put your phone in your pocket, and go.</p>",
+    text: "<p>It's free. It uses your phone's GPS to record your distance and time, so you can look back on how far you've come.</p><p>Press record, put your phone in your pocket, and go.</p>",
     choices: [['Start', 'company']] },
 
   company: { section: 'first', device: 'phone', title: 'Are you running alone or with a friend?',
@@ -741,12 +833,12 @@ const nodes = {
 
   alone: { section: 'first', device: 'phone', title: 'Sing while you run.',
     bar: '● Recording', screen: "<div class='music'>♪ Now playing<br><b>A song you know by heart</b><br><span>Sing one line out loud</span></div>" + stats('00:12', '1.21', 'Hidden'),
-    text: "<p>Put on your headphones and play a song you know by heart. Every few minutes, sing a line out loud.</p><p>If you can sing it without gasping, you're at the right effort. If you can't, <strong>slow down</strong>, even if it feels like walking. Don't look at your pace. Pace doesn't matter today.</p><div class='note'>On my old runs, I couldn't have sung a single word.</div>",
+    text: "<p>Put on your headphones and play a song you know by heart. Every few minutes, sing a line out loud.</p><p>If you can sing it without gasping, you're at the right effort. If you can't, <strong>slow down</strong>, even if it feels like walking.</p><p>Don't look at your pace. Pace doesn't matter today.</p><div class='note'>On my old runs, I couldn't have sung a single word.</div>",
     choices: [['I finished my run', 'feel']] },
 
   friend: { section: 'first', device: 'phone', title: 'Talk while you run.',
     bar: '● Recording', screen: "<div class='chat'><div class='bubble them'>How's your week going?</div><div class='bubble me'>Busy, but good! I finally started running.</div></div>" + stats('00:12', '1.21', 'Hidden'),
-    text: "<p>You should be able to answer your friend in a full sentence without gasping. If you can't, <strong>slow down</strong>. Don't look at your pace. Pace doesn't matter today.</p>",
+    text: "<p>You should be able to answer your friend in a full sentence without gasping. If you can't, <strong>slow down</strong>.</p><p>Don't look at your pace. Pace doesn't matter today.</p>",
     choices: [['I finished my run', 'feel']] },
 
   /* ---------- Chapter 2: how it felt (a text chat with Kevin) ----------
@@ -756,11 +848,11 @@ const nodes = {
     choices: [['I loved it', 'loved'], ['I hated it', 'hated'], ['Somewhere in between', 'between']] },
 
   loved: { section: 'feel', device: 'messages', title: 'Look at you!',
-    msgs: ['Look at you! 🙌', 'Most people need weeks before running feels good. You enjoyed it on day one.', 'The secret to keeping it fun: keep your runs this easy.', ...PROUD_MSGS],
+    msgs: ['Look at you! 🙌', "Most people need weeks before running feels good. You enjoyed it on day one. I didn't, lol.", 'The secret to keeping it fun: keep your runs this easy.', ...PROUD_MSGS],
     choices: [['I got a watch', 'watch'], ['Not yet', 'keepgoing']] },
 
   hated: { section: 'feel', device: 'messages', title: "That's okay. I hated it too.",
-    msgs: ["That's okay. I hated it too. 😅", 'Almost every beginner feels this way. Your legs, lungs, and heart are learning something new.', 'It gets easier faster than you think. Give it three more easy runs before you decide.', ...PROUD_MSGS],
+    msgs: ["That's okay. I hated it too. 😅", "Everybody hates their first runs. It's normal. Your legs, lungs, and heart are learning something new.", 'It gets easier faster than you think. Give it three more easy runs before you decide.', ...PROUD_MSGS],
     choices: [['I got a watch', 'watch'], ['Not yet', 'keepgoing']] },
 
   between: { section: 'feel', device: 'messages', title: "That's actually a great sign.",
@@ -790,7 +882,7 @@ const nodes = {
   /* ---------- Chapter 4: your first 5K (still on the watch) ---------- */
   fivek: { section: 'fivek', device: 'watch', title: 'Sign up for your first 5K.',
     screen: "<div class='w-app'>YOUR WEEK</div><div class='w-row'><b class='z2'>Easy</b><span>Zone 2</span></div><div class='w-row'><b class='z3'>Long</b><span>3 to 7 km</span></div><div class='w-row'><b class='z4'>4x4</b><span>Zone 4</span></div>",
-    text: `<p>I promise you'll love it: the crowd, the strangers cheering, the surprise at the finish. Here's how to train:</p><ul><li><strong>Most runs:</strong> easy, in zone 2.</li><li><strong>One long run a week:</strong> add 1 km at a time. Aim for 7 km. If 5 km or even 3 km is your longest, that's completely fine. Anything above 7 km is optional.</li><li><strong>The step I skipped:</strong> after a few weeks of comfortable easy runs, add one interval session a week, the Norwegian 4x4. Warm up, then run 4 minutes in <strong>zone 4</strong> and 3 minutes easy. Repeat 4 times, then cool down. Don't chase a pace; just keep your heart rate in zone 4. <a href='${NORWEGIAN_4X4}' target='_blank' rel='noopener'>Read the study behind the 4x4 method.</a></li></ul><div class='note'>I went into my first 5K with zero prep beyond zone 2. You don't have to.</div>`,
+    text: `<p>I promise you'll love it: the crowd, the strangers cheering, the surprise at the finish. Here's how to train:</p><ul><li><strong>Most runs:</strong> easy, in zone 2.</li><li><strong>One long run a week:</strong> add 1 km at a time. Aim for 7 km. If 5 km or even 3 km is your longest, that's completely fine. Anything above 7 km is optional.</li><li><strong>The step I skipped:</strong> after a few weeks of comfortable easy runs, add one interval session a week, the Norwegian 4x4. Warm up, then run 4 minutes in <strong>zone 4</strong> and 3 minutes easy. Repeat 4 times. Don't chase a pace. <a href='${NORWEGIAN_4X4}' target='_blank' rel='noopener'>Read the study behind the 4x4 method.</a></li></ul><div class='note'>I went into my first 5K with zero prep beyond zone 2. You don't have to.</div>`,
     choices: [["I'm signed up", 'final']] },
 
   final: { section: 'fivek', device: 'watch', title: 'Good luck on your 5K.',
